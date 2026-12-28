@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Platform X Factory — Enterprise AI-Assisted Delivery</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{
+  --bg:#f6f8fc;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;
+  --indigo:#4f46e5;--blue:#2563eb;--teal:#0d9488;--red:#dc2626;--amber:#d97706;--green:#059669;--purple:#7c3aed;--gold:#b8943f;
+  --indigo-bg:#eef2ff;--blue-bg:#eff6ff;--teal-bg:#f0fdfa;--red-bg:#fef2f2;--amber-bg:#fffbeb;--green-bg:#ecfdf5;--purple-bg:#f5f3ff;--gold-bg:#fef9ee;
+  --panel-w:520px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ─── HEADER ──────────────────────────────────────────────────────── */
+header{
+  background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;
+  padding:28px 40px 24px;text-align:center;position:relative;overflow:hidden;
+}
+header::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 50%,rgba(184,148,63,.12),transparent 50%),
+             radial-gradient(circle at 80% 50%,rgba(5,150,105,.1),transparent 50%);
+  pointer-events:none;
+}
+header h1{font-size:1.8rem;font-weight:900;letter-spacing:.04em;position:relative;}
+header h1 span{background:linear-gradient(135deg,#e8d08a,#b8943f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+header p{font-size:.88rem;color:#94a3b8;margin-top:6px;position:relative;}
+.subtitle-pills{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap;position:relative;}
+.sp{font-size:.7rem;padding:3px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);color:#94a3b8;background:rgba(255,255,255,.03)}
+.sp.gold{border-color:rgba(184,148,63,.4);color:#e8d08a;background:rgba(184,148,63,.08)}
+
+/* ─── CANVAS AREA ─────────────────────────────────────────────────── */
+.canvas{
+  position:relative;
+  max-width:1600px;margin:0 auto;
+  padding:20px;
+  min-height:1080px;
+  transition:margin-right .35s ease;
+}
+body.panel-open .canvas{ margin-right:var(--panel-w); }
+
+/* ─── SVG LAYER ───────────────────────────────────────────────────── */
+.svg-layer{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:1;
+}
+
+/* ─── SECTION BANDS ───────────────────────────────────────────────── */
+.band{
+  position:absolute;border-radius:14px;z-index:0;overflow:hidden;
+  border:1.5px solid;
+}
+.band-hd{
+  padding:5px 16px;font-size:.7rem;font-weight:800;letter-spacing:1.5px;
+  text-transform:uppercase;color:#fff;text-align:center;
+}
+
+/* ─── PATTERN LIBRARY BAND ────────────────────────────────────────── */
+.pattern-band{
+  position:absolute;border-radius:14px;z-index:0;
+  border:2px solid rgba(184,148,63,.4);
+  background:rgba(184,148,63,.03);
+}
+.pattern-band-hd{
+  padding:5px 16px;font-size:.7rem;font-weight:800;letter-spacing:1.5px;
+  text-transform:uppercase;color:#fff;text-align:center;
+  background:linear-gradient(135deg,#78530a,#b8943f);
+}
+
+/* ─── STEP NODES ──────────────────────────────────────────────────── */
+.node{
+  position:absolute;z-index:5;
+  background:var(--card);border-radius:12px;
+  padding:14px 14px 12px;
+  border:1.5px solid var(--border);
+  box-shadow:0 2px 12px rgba(0,0,0,.05);
+  cursor:pointer;
+  transition:transform .22s,box-shadow .22s,border-color .25s;
+}
+.node:hover{
+  transform:translateY(-3px) scale(1.02);
+  box-shadow:0 8px 30px rgba(0,0,0,.1);
+  z-index:20;
+}
+.node.active{
+  z-index:25;
+  border-color:var(--indigo);
+  box-shadow:0 0 0 3px rgba(79,70,229,.18),0 8px 30px rgba(0,0,0,.12);
+}
+.node.gold-node{
+  border-color:rgba(184,148,63,.5);
+  background:linear-gradient(135deg,#fff,#fef9ee);
+}
+.node.gold-node:hover{
+  border-color:var(--gold);
+  box-shadow:0 8px 30px rgba(184,148,63,.2);
+}
+.node .badge{
+  position:absolute;top:-9px;left:-9px;
+  width:24px;height:24px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:900;color:#fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+.node .icon{font-size:1.5rem;margin-bottom:4px;}
+.node .title{font-size:.78rem;font-weight:700;line-height:1.3;margin-bottom:3px;}
+.node .desc{font-size:.68rem;color:var(--muted);line-height:1.45;}
+
+/* human badge */
+.human-tag{
+  position:absolute;top:-8px;right:-8px;
+  font-size:.6rem;font-weight:800;letter-spacing:.5px;
+  padding:2px 7px;border-radius:8px;
+  color:#fff;text-transform:uppercase;
+  box-shadow:0 1px 4px rgba(0,0,0,.2);
+}
+
+/* ─── ROLE CHIPS ──────────────────────────────────────────────────── */
+.chip{
+  position:absolute;z-index:6;
+  background:var(--card);border-radius:10px;
+  padding:7px 12px;text-align:center;
+  border:1.5px solid;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+  transition:transform .2s;cursor:default;
+}
+.chip:hover{transform:scale(1.06);}
+.chip .ci{font-size:1.2rem;display:block;margin-bottom:2px;}
+.chip .cl{font-size:.65rem;font-weight:700;line-height:1.3;}
+
+/* ─── OUTPUT TAGS ─────────────────────────────────────────────────── */
+.otag{
+  position:absolute;z-index:7;
+  padding:3px 10px;border-radius:12px;
+  font-size:.66rem;font-weight:700;white-space:nowrap;
+  border:1px solid;pointer-events:none;
+  box-shadow:0 1px 6px rgba(0,0,0,.06);
+}
+
+/* ─── DETAIL PANEL ─────────────────────────────────────────────────── */
+.detail-panel{
+  position:fixed;top:0;right:0;
+  width:var(--panel-w);height:100vh;
+  background:#fff;
+  border-left:1px solid var(--border);
+  box-shadow:-8px 0 40px rgba(0,0,0,.1);
+  z-index:1000;
+  transform:translateX(100%);
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+}
+.detail-panel.open{transform:translateX(0);}
+.panel-header{
+  padding:16px 20px 14px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+  flex-shrink:0;
+  background:linear-gradient(135deg,#f8fafc,#f1f5f9);
+}
+.panel-header .p-icon{font-size:1.6rem;}
+.panel-header .p-title{font-size:1rem;font-weight:800;flex:1;}
+.panel-header .p-step{font-size:.7rem;font-weight:700;padding:2px 10px;border-radius:10px;color:#fff;}
+.panel-close{
+  width:32px;height:32px;border-radius:8px;border:1px solid var(--border);
+  background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;color:var(--muted);transition:all .15s;flex-shrink:0;
+}
+.panel-close:hover{background:var(--red-bg);color:var(--red);border-color:var(--red);}
+.panel-body{flex:1;overflow-y:auto;padding:16px 20px 24px;}
+.panel-body h4{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 6px;color:var(--text);}
+.panel-body h4:first-child{margin-top:0;}
+.panel-body .pills{display:flex;flex-wrap:wrap;gap:5px;}
+.pill{padding:3px 10px;border-radius:8px;font-size:.68rem;font-weight:600;display:inline-flex;align-items:center;gap:4px;}
+.pill.vocab   {background:#dcfce7;color:#166534;border:1px solid #86efac;}
+.pill.domain  {background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe;}
+.pill.arch    {background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;}
+.pill.contract{background:#ffedd5;color:#9a3412;border:1px solid #fdba74;}
+.pill.skill   {background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;}
+.pill.tool    {background:#fef3c7;color:#92400e;border:1px solid #fcd34d;}
+.pill.output  {background:#e0f2fe;color:#075985;border:1px solid #7dd3fc;}
+.pill.human   {background:#fce7f3;color:#9d174d;border:1px solid #f9a8d4;}
+.pill.gate    {background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;}
+.pill.pattern {background:#fef9ee;color:#78530a;border:1px solid #e8d08a;}
+.pill.feedback{background:#f0fdf4;color:#064e3b;border:1px solid #6ee7b7;}
+.pill.file{cursor:pointer;transition:all .15s;position:relative;}
+.pill.file:hover{transform:scale(1.04);box-shadow:0 2px 8px rgba(0,0,0,.12);filter:brightness(.95);}
+.pill.file::after{content:'📄';margin-left:2px;font-size:.6rem;}
+
+/* ─── FILE VIEWER ──────────────────────────────────────────────────── */
+.file-viewer{margin-top:12px;border:1px solid var(--border);border-radius:10px;overflow:hidden;animation:slideDown .25s ease;}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.fv-header{display:flex;align-items:center;gap:8px;padding:8px 14px;background:linear-gradient(135deg,#f8fafc,#f1f5f9);border-bottom:1px solid var(--border);cursor:pointer;}
+.fv-header .fv-icon{font-size:1rem;}
+.fv-header .fv-name{font-size:.75rem;font-weight:700;flex:1;font-family:'JetBrains Mono',monospace;}
+.fv-header .fv-close{font-size:.8rem;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:4px;transition:all .15s;}
+.fv-header .fv-close:hover{background:var(--red-bg);color:var(--red);}
+.fv-content{max-height:400px;overflow-y:auto;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:.68rem;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;color:#334155;background:#fafbfd;}
+.file-viewer.collapsed .fv-content{display:none;}
+.fv-header .fv-toggle{font-size:.7rem;color:var(--muted);transition:transform .2s;}
+.file-viewer.collapsed .fv-toggle{transform:rotate(-90deg);}
+.fv-content table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.65rem;}
+.fv-content th,.fv-content td{border:1px solid var(--border);padding:4px 8px;text-align:left;}
+.fv-content th{background:#f1f5f9;font-weight:700;}
+.fv-content h1,.fv-content h2,.fv-content h3{font-family:'Inter',system-ui,sans-serif;margin:12px 0 6px;color:var(--text);}
+.fv-content h1{font-size:.9rem;}
+.fv-content h2{font-size:.82rem;}
+.fv-content h3{font-size:.76rem;}
+.fv-content code{background:#e2e8f0;padding:1px 5px;border-radius:4px;font-size:.66rem;}
+.fv-content pre{background:#1e293b;color:#e2e8f0;padding:10px 12px;border-radius:8px;overflow-x:auto;margin:8px 0;}
+.fv-content pre code{background:none;color:inherit;padding:0;}
+.fv-content blockquote{border-left:3px solid var(--indigo);padding:4px 12px;margin:8px 0;color:var(--muted);font-style:italic;}
+.fv-content hr{border:none;border-top:1px solid var(--border);margin:10px 0;}
+
+/* ─── LEGEND ──────────────────────────────────────────────────────── */
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;padding:14px 24px;background:#fff;border-top:1px solid var(--border);position:relative;z-index:10;}
+.leg{display:flex;align-items:center;gap:5px;font-size:.7rem;font-weight:600;color:var(--muted);}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.leg i{font-style:normal;font-size:.7rem;line-height:1;}
+
+/* ─── ANIMATED SVG ARROWS ─────────────────────────────────────────── */
+@keyframes flow{to{stroke-dashoffset:-22}}
+.conn{fill:none;stroke-width:2;stroke-dasharray:7 5;}
+.conn.anim{animation:flow .9s linear infinite;}
+.conn.feedback-anim{animation:flow 1.4s linear infinite reverse;}
+.glow-dot{filter:drop-shadow(0 0 3px currentColor);}
+
+/* ─── ONBOARDING BAR ─────────────────────────────────────────── */
+.onboarding-bar{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 24px;margin:0 auto;max-width:1600px;
+  background:linear-gradient(135deg,#f0fdf4,#ecfdf5);
+  border-bottom:1.5px solid #a7f3d0;
+  flex-wrap:wrap;
+}
+.ob-stage{background:#fff;border-radius:10px;padding:10px 16px;border:1.5px solid rgba(5,150,101,.25);text-align:center;min-width:200px;cursor:pointer;transition:transform .2s,box-shadow .2s;}
+.ob-stage:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.08);}
+.ob-stage.gold-stage{border-color:rgba(184,148,63,.4);background:linear-gradient(135deg,#fff,#fef9ee);}
+.ob-badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:.6rem;font-weight:900;color:#fff;background:#059669;margin-bottom:4px;}
+.ob-badge.gold-badge{background:var(--gold);}
+.ob-title{font-size:.78rem;font-weight:800;color:#059669;margin-bottom:4px;}
+.ob-title.gold-title{color:var(--gold);}
+.ob-items{font-size:.66rem;color:var(--muted);line-height:1.5;}
+.ob-arrow{font-size:1.2rem;color:#059669;font-weight:700;}
+
+@media(max-width:1200px){.canvas{transform-origin:top left;transform:scale(.7);margin-bottom:-300px;}}
+@media(max-width:900px){.canvas{transform:scale(.5);margin-bottom:-500px;}}
+<style>
+@keyframes pulse { 0%,100%{opacity:.5} 50%{opacity:1} }
+.ctx-tag{font-size:.6rem;font-weight:600;padding:2px 7px;border-radius:5px;border:1px solid;}
+.ctx-tag.blue{background:rgba(37,99,235,.12);border-color:rgba(37,99,235,.3);color:#93c5fd;}
+.ctx-tag.amber{background:rgba(217,119,6,.12);border-color:rgba(217,119,6,.3);color:#fcd34d;}
+.ctx-tag.purple{background:rgba(124,58,237,.12);border-color:rgba(124,58,237,.3);color:#c4b5fd;}
+.ctx-tag.teal{background:rgba(13,148,136,.12);border-color:rgba(13,148,136,.3);color:#5eead4;}
+.ctx-tag.pink{background:rgba(236,72,153,.12);border-color:rgba(236,72,153,.3);color:#f9a8d4;}
+.ctx-tag.gold{background:rgba(184,148,63,.12);border-color:rgba(184,148,63,.3);color:#e8d08a;}
+.pipe-stage{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.04);}
+.pipe-num{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:900;flex-shrink:0;margin-top:1px;}
+.pipe-body{flex:1;}
+.pipe-title{font-size:.68rem;font-weight:700;color:#f1f5f9;margin-bottom:3px;}
+.pipe-desc{font-size:.6rem;color:#64748b;line-height:1.5;}
+.pipe-arrow{text-align:center;color:rgba(255,255,255,.15);font-size:.7rem;padding:1px 0;background:rgba(255,255,255,.02);}
+.onto-row{display:flex;align-items:baseline;gap:6px;padding:3px 6px;border-radius:4px;border:1px solid;}
+.onto-type{font-size:.6rem;font-weight:700;white-space:nowrap;font-family:monospace;flex-shrink:0;}
+.onto-desc{font-size:.57rem;color:#475569;line-height:1.3;}
+.output-card{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:7px;border:1px solid;}
+.out-icon{font-size:.9rem;flex-shrink:0;margin-top:1px;}
+.out-title{font-size:.62rem;font-weight:700;margin-bottom:2px;}
+.out-desc{font-size:.58rem;color:#475569;line-height:1.4;}
+</style>
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SDD Factory <span>Schematic</span></h1>
+  <p>End-to-end AI-assisted delivery pipeline — from requirement to production-verified container, compounding with every engagement</p>
+  <div class="subtitle-pills">
+    <span class="sp gold">🏭 Cross-Institutional Pattern Library</span>
+    <span class="sp gold">🔴🔵 Adversarial Plan Validation</span>
+    <span class="sp">👤 Human-in-the-loop</span>
+    <span class="sp">🤖 Smart SDLC</span>
+    <span class="sp">🏗️ Enterprise Grade</span>
+    <span class="sp">🔒 Security First</span>
+    <span class="sp">📊 Full Traceability</span>
+    <span class="sp gold">♻️ Compounding Feedback Loop</span>
+  </div>
+</header>
+
+<!-- ONBOARDING BAR -->
+<div class="onboarding-bar">
+  <div class="ob-stage" onclick="showStep('0a',this)">
+    <div class="ob-badge">0A</div>
+    <div class="ob-title">Pre-Onboarding</div>
+    <div class="ob-items">Repo + CI access · Copilot enabled<br/>VS Code latest · Sandbox / Codespaces</div>
+  </div>
+  <div class="ob-arrow">→</div>
+  <div class="ob-stage" onclick="showStep('0b',this)">
+    <div class="ob-badge">0B</div>
+    <div class="ob-title">Onboarding</div>
+    <div class="ob-items">Context principles · Integrations KB<br/>Guardrails agreed · Release train defined</div>
+  </div>
+  <div class="ob-arrow">→</div>
+  <div class="ob-stage gold-stage" style="position:relative;">
+    <div onclick="showStep('0c',this)" style="cursor:pointer;">
+      <div class="ob-badge gold-badge">0C</div>
+      <div class="ob-title gold-title">Context Extraction</div>
+      <div class="ob-items">Legacy systems · SME knowledge<br/>Docs + patterns → structured context</div>
+    </div>
+    <div style="display:flex;gap:5px;margin-top:8px;border-top:1px solid rgba(184,148,63,.2);padding-top:7px;">
+      <button onclick="showStep('0c',this.closest('.ob-stage'))"
+        style="flex:1;font-size:.58rem;font-weight:700;padding:3px 6px;border-radius:5px;
+        border:1px solid rgba(184,148,63,.4);background:rgba(184,148,63,.1);color:#e8d08a;
+        cursor:pointer;transition:all .15s;"
+        onmouseover="this.style.background='rgba(184,148,63,.25)'"
+        onmouseout="this.style.background='rgba(184,148,63,.1)'">📋 Detail</button>
+      <button onclick="document.getElementById('ctxModal').style.display='flex'"
+        style="flex:1;font-size:.58rem;font-weight:700;padding:3px 6px;border-radius:5px;
+        border:1px solid rgba(184,148,63,.5);background:rgba(184,148,63,.2);color:#e8d08a;
+        cursor:pointer;transition:all .15s;"
+        onmouseover="this.style.background='rgba(184,148,63,.4)'"
+        onmouseout="this.style.background='rgba(184,148,63,.2)'">🔬 Architecture</button>
+    </div>
+  </div>
+  <div class="ob-arrow">→</div>
+  <div style="font-size:.75rem;font-weight:700;color:#059669">Enter Pipeline ↓</div>
+</div>
+
+<div class="canvas" id="canvas">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PATTERN LIBRARY BAND (top, spanning full width)
+═══════════════════════════════════════════════════════════════════ -->
+<div class="pattern-band" style="left:10px;top:10px;width:1560px;height:68px;border-radius:12px;">
+  <div class="pattern-band-hd" style="border-radius:10px 10px 0 0;">🏭 Cross-Institutional Pattern Library — Abstracted from every prior engagement · Never raw client data · Consulted at Steps 2, 3 &amp; 4 · Fed back from Step 12</div>
+  <div style="display:flex;align-items:center;gap:8px;padding:6px 20px;flex-wrap:wrap;">
+    <span style="font-size:.62rem;font-weight:700;color:#78530a;padding:2px 8px;border-radius:6px;background:rgba(184,148,63,.12);border:1px solid rgba(184,148,63,.25)">📐 Architecture Patterns</span>
+    <span style="font-size:.62rem;font-weight:700;color:#78530a;padding:2px 8px;border-radius:6px;background:rgba(184,148,63,.12);border:1px solid rgba(184,148,63,.25)">⚖️ Regulatory Navigations</span>
+    <span style="font-size:.62rem;font-weight:700;color:#78530a;padding:2px 8px;border-radius:6px;background:rgba(184,148,63,.12);border:1px solid rgba(184,148,63,.25)">💥 Failure Modes</span>
+    <span style="font-size:.62rem;font-weight:700;color:#78530a;padding:2px 8px;border-radius:6px;background:rgba(184,148,63,.12);border:1px solid rgba(184,148,63,.25)">🏦 FS Domain Heuristics</span>
+    <span style="font-size:.62rem;font-weight:700;color:#78530a;padding:2px 8px;border-radius:6px;background:rgba(184,148,63,.12);border:1px solid rgba(184,148,63,.25)">🔄 Modernisation Playbooks</span>
+    <span style="font-size:.62rem;font-weight:700;color:#78530a;padding:2px 8px;border-radius:6px;background:rgba(184,148,63,.12);border:1px solid rgba(184,148,63,.25)">📋 BIAN Mappings</span>
+    <span style="font-size:.62rem;font-weight:700;color:#78530a;padding:2px 8px;border-radius:6px;background:rgba(184,148,63,.12);border:1px solid rgba(184,148,63,.25)">🧩 Integration Patterns</span>
+    <span style="font-size:.62rem;font-weight:700;color:#b8943f;padding:2px 8px;border-radius:6px;background:rgba(184,148,63,.06);border:1px dashed rgba(184,148,63,.4);margin-left:auto">♻️ Fed from Step 12 abstraction deposit</span>
+  </div>
+</div>
+
+<!-- CONTEXT ASSET GOVERNANCE RIBBON -->
+<div style="position:absolute;left:10px;top:80px;width:1560px;height:18px;z-index:8;
+  background:linear-gradient(135deg,#0a1f1a,#0d2b20);
+  display:flex;align-items:center;gap:8px;padding:0 14px;
+  border:1px solid rgba(5,150,105,.3);border-radius:4px;">
+  <span style="font-size:.58rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#6ee7b7;white-space:nowrap">⚙️ Context Asset Governance</span>
+  <span style="font-size:.58rem;color:rgba(110,231,183,.4)">·</span>
+  <span style="font-size:.58rem;color:rgba(110,231,183,.65)">All context files versioned in Git &nbsp;·&nbsp; PR + Architect approval required &nbsp;·&nbsp; SemVer tracked &nbsp;·&nbsp; Pipeline pins context versions &nbsp;·&nbsp; Abstraction deposits via PR</span>
+  <span style="margin-left:auto;font-size:.58rem;font-weight:700;color:#6ee7b7;padding:1px 8px;border-radius:4px;background:rgba(5,150,105,.18);border:1px solid rgba(5,150,105,.35);white-space:nowrap;cursor:pointer" onclick="showStep('gov',this)">📋 View Rules</span>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SECTION BANDS
+═══════════════════════════════════════════════════════════════════ -->
+<div class="band" style="left:10px;top:100px;width:420px;height:520px;border-color:rgba(79,70,229,.18);background:rgba(79,70,229,.02)">
+  <div class="band-hd" style="background:linear-gradient(135deg,#3730a3,#4f46e5)">Phase 1-2 · Human-Agentic Clarification</div>
+</div>
+<div class="band" style="left:446px;top:100px;width:640px;height:520px;border-color:rgba(37,99,235,.18);background:rgba(37,99,235,.02)">
+  <div class="band-hd" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)">Phase 3-6 · Architecture Gate · Adversarial Validation · Code Generation</div>
+</div>
+<div style="position:absolute;left:462px;top:390px;width:610px;height:220px;border-radius:10px;border:1px dashed rgba(13,148,136,.3);background:rgba(13,148,136,.02);z-index:1">
+  <div style="position:absolute;top:-9px;left:50%;transform:translateX(-50%);padding:1px 10px;border-radius:6px;font-size:.65rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#0d9488;background:#f0fdfa;border:1px solid #99f6e4;white-space:nowrap">Integration &amp; Mock Prep (Steps 6-7)</div>
+</div>
+<div class="band" style="left:10px;top:640px;width:420px;height:370px;border-color:rgba(220,38,38,.18);background:rgba(220,38,38,.02)">
+  <div class="band-hd" style="background:linear-gradient(135deg,#7f1d1d,#dc2626)">Phase 7-8 · Quality &amp; Security Gate</div>
+</div>
+<div class="band" style="left:446px;top:640px;width:640px;height:370px;border-color:rgba(217,119,6,.18);background:rgba(217,119,6,.02)">
+  <div class="band-hd" style="background:linear-gradient(135deg,#78350f,#d97706)">Phase 9-11 · Codespace Verification, PR &amp; Deploy</div>
+</div>
+<div class="band" style="left:1100px;top:100px;width:470px;height:910px;border-color:rgba(5,150,105,.18);background:rgba(5,150,105,.02)">
+  <div class="band-hd" style="background:linear-gradient(135deg,#064e3b,#059669)">Phase 12 · Enterprise Reporting, Traceability &amp; Abstraction Deposit</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SVG ARROWS
+═══════════════════════════════════════════════════════════════════ -->
+<svg class="svg-layer" viewBox="0 0 1600 1050" preserveAspectRatio="xMidYMid meet">
+<defs>
+  <marker id="mi" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6Z" fill="#4f46e5"/></marker>
+  <marker id="mb" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6Z" fill="#2563eb"/></marker>
+  <marker id="mt" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6Z" fill="#0d9488"/></marker>
+  <marker id="mr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6Z" fill="#dc2626"/></marker>
+  <marker id="ma" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6Z" fill="#d97706"/></marker>
+  <marker id="mg" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6Z" fill="#059669"/></marker>
+  <marker id="mp" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6Z" fill="#7c3aed"/></marker>
+  <marker id="mgold" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6Z" fill="#b8943f"/></marker>
+  <marker id="mgold-rev" markerWidth="8" markerHeight="6" refX="1" refY="3" orient="auto"><path d="M8,0 L0,3 L8,6Z" fill="#b8943f"/></marker>
+</defs>
+
+<!-- Step 1 → clarification loop -->
+<path id="p12" class="conn anim" d="M140,248 L140,298 Q140,316 158,316 L188,316" stroke="#4f46e5" marker-end="url(#mi)"/>
+<circle r="3" fill="#4f46e5" class="glow-dot"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#p12"/></animateMotion></circle>
+
+<!-- Clarification loop arrows -->
+<path id="cc1" class="conn anim" d="M278,348 Q335,348 340,393 L340,406" stroke="#6366f1" stroke-width="1.5" marker-end="url(#mi)"/>
+<circle r="2" fill="#6366f1" class="glow-dot"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#cc1"/></animateMotion></circle>
+<path id="cc2" class="conn anim" d="M328,463 Q300,498 250,513 L230,516" stroke="#6366f1" stroke-width="1.5" marker-end="url(#mi)"/>
+<circle r="2" fill="#6366f1" class="glow-dot"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#cc2"/></animateMotion></circle>
+<path id="cc3" class="conn anim" d="M160,516 Q110,498 95,448 L95,410" stroke="#6366f1" stroke-width="1.5" marker-end="url(#mi)"/>
+<circle r="2" fill="#6366f1" class="glow-dot"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#cc3"/></animateMotion></circle>
+<path id="cc4" class="conn anim" d="M118,366 Q138,336 178,338 L190,340" stroke="#6366f1" stroke-width="1.5" marker-end="url(#mi)"/>
+<circle r="2" fill="#6366f1" class="glow-dot"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#cc4"/></animateMotion></circle>
+
+<!-- Pattern library → Steps 2, 3, 4 (from top band) -->
+<path id="pl2" class="conn anim" d="M220,78 L220,130" stroke="#b8943f" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#mgold)"/>
+<circle r="2.5" fill="#b8943f" class="glow-dot"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#pl2"/></animateMotion></circle>
+<path id="pl3" class="conn anim" d="M530,78 L530,100" stroke="#b8943f" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#mgold)"/>
+<circle r="2.5" fill="#b8943f" class="glow-dot"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#pl3"/></animateMotion></circle>
+<path id="pl4" class="conn anim" d="M750,78 L750,100" stroke="#b8943f" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#mgold)"/>
+<circle r="2.5" fill="#b8943f" class="glow-dot"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#pl4"/></animateMotion></circle>
+
+<!-- Step 2 → Architecture Gate -->
+<path id="p2ar" class="conn anim" d="M425,428 Q446,428 446,248 L492,248" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#mp)"/>
+<circle r="3" fill="#7c3aed" class="glow-dot"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#p2ar"/></animateMotion></circle>
+
+<!-- Plan Review → Code Gen -->
+<path <path id="p34" class="conn anim" d="M604,248 L676,248" stroke="#7c3aed" stroke-width="2" marker-end="url(#mp)"/>
+<circle r="3" fill="#7c3aed" class="glow-dot"><animateMotion dur="1.3s" repeatCount="indefinite"><mpath href="#p34"/></animateMotion></circle>
+
+<!-- Code Gen → Unit Test -->
+<path <path id="p45" class="conn anim" d="M824,248 L896,248" stroke="#2563eb" marker-end="url(#mb)"/>
+<circle r="3" fill="#2563eb" class="glow-dot"><animateMotion dur="1.3s" repeatCount="indefinite"><mpath href="#p45"/></animateMotion></circle>
+
+<!-- Unit Test → Integration (Step 5 → Step 6) -->
+<path id="p56" class="conn anim" d="M989,300 Q989,438 638,438" stroke="#0d9488" stroke-width="1.8" fill="none" marker-end="url(#mt)"/>
+<circle r="2.5" fill="#0d9488" class="glow-dot"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#p56"/></animateMotion></circle>
+
+<!-- Integration → Mocks -->
+<path id="p67" class="conn anim" d="M646,503 L840,503" stroke="#0d9488" marker-end="url(#mt)"/>
+<circle r="3" fill="#0d9488" class="glow-dot"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#p67"/></animateMotion></circle>
+<path id="p78" class="conn anim" d="M914,555 L914,640 L154,640 L154,688" stroke="#dc2626" stroke-width="2" marker-end="url(#mr)"/>
+<circle r="3" fill="#dc2626" class="glow-dot"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#p78"/></animateMotion></circle>
+
+<!-- Unit Test → Quality Gate -->
+
+
+<!-- Quality scan → Auto-fix -->
+<path id="p89" class="conn anim" d="M270,788 L320,788" stroke="#dc2626" marker-end="url(#mr)"/>
+<circle r="3" fill="#dc2626" class="glow-dot"><animateMotion dur="1.3s" repeatCount="indefinite"><mpath href="#p89"/></animateMotion></circle>
+
+<!-- Auto-fix → Codespace -->
+<path id="p910" class="conn anim" d="M470,788 L556,788" stroke="#d97706" marker-end="url(#ma)"/>
+<circle r="3" fill="#d97706" class="glow-dot"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#p910"/></animateMotion></circle>
+
+<!-- Codespace → PR -->
+<path id="p1011" class="conn anim" d="M714,788 L806,788" stroke="#d97706" marker-end="url(#ma)"/>
+<circle r="3" fill="#d97706" class="glow-dot"><animateMotion dur="1.3s" repeatCount="indefinite"><mpath href="#p1011"/></animateMotion></circle>
+
+<!-- PR → Reporting -->
+<path id="p1112" class="conn anim" d="M958,788 L1048,788 L1048,618 L1138,618 L1138,578" stroke="#059669" stroke-width="2.5" marker-end="url(#mg)"/>
+<circle r="3" fill="#059669" class="glow-dot"><animateMotion dur="2.5s" repeatCount="indefinite"><mpath href="#p1112"/></animateMotion></circle>
+
+<!-- FEEDBACK LOOP: Step 12 → Pattern Library (gold, reverse) -->
+<path id="pfeedback" class="conn feedback-anim" d="M1340,380 Q1380,380 1380,55 Q1380,40 1360,40 L900,40" stroke="#b8943f" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#mgold-rev)"/>
+<circle r="3.5" fill="#b8943f" class="glow-dot"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#pfeedback"/></animateMotion></circle>
+</svg>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     STEP NODES
+═══════════════════════════════════════════════════════════════════ -->
+
+<!-- STEP 1 -->
+<div class="node" style="left:62px;top:168px;width:160px" onclick="showStep(1,this)" data-step="1">
+  <div class="badge" style="background:var(--indigo)">1</div>
+  <div class="human-tag" style="background:#059669">👤 Human</div>
+  <div class="icon">📋</div>
+  <div class="title">Arvest Requirements</div>
+  <div class="desc">User stories, acceptance criteria &amp; business rules captured in Jira</div>
+</div>
+
+<!-- STEP 2 label -->
+<div style="position:absolute;left:138px;top:414px;z-index:6;text-align:center;pointer-events:none">
+  <div style="font-size:.68rem;font-weight:800;color:#4f46e5;letter-spacing:1px;text-transform:uppercase">Human-Agentic</div>
+  <div style="font-size:.68rem;font-weight:800;color:#4f46e5;letter-spacing:1px;text-transform:uppercase">Clarification Loop</div>
+  <div style="font-size:.6rem;color:var(--muted);margin-top:2px">Step 2 · Iterative</div>
+</div>
+
+<!-- Cycle roles -->
+<div class="chip" style="left:168px;top:316px;width:125px;border-color:rgba(79,70,229,.25)">
+  <span class="ci">📝</span><span class="cl" style="color:#4338ca">Requirement<br/>Refinement</span>
+</div>
+<div class="chip" style="left:305px;top:403px;width:108px;border-color:rgba(79,70,229,.25)">
+  <span class="ci">👨‍💻</span><span class="cl" style="color:#4338ca">Developer</span>
+  <div style="position:absolute;top:-7px;right:-7px;font-size:.55rem;padding:1px 5px;border-radius:5px;background:#059669;color:#fff;font-weight:800">HUMAN</div>
+</div>
+<div class="chip" style="left:168px;top:511px;width:100px;border-color:rgba(79,70,229,.25)">
+  <span class="ci">🤖</span><span class="cl" style="color:#4338ca">Smart BA</span>
+  <div style="position:absolute;top:-7px;right:-7px;font-size:.55rem;padding:1px 5px;border-radius:5px;background:#4f46e5;color:#fff;font-weight:800">AGENTIC</div>
+</div>
+<div class="chip" style="left:50px;top:403px;width:88px;border-color:rgba(79,70,229,.25)">
+  <span class="ci">📊</span><span class="cl" style="color:#4338ca">BA / PO</span>
+  <div style="position:absolute;top:-7px;right:-7px;font-size:.55rem;padding:1px 5px;border-radius:5px;background:#059669;color:#fff;font-weight:800">HUMAN</div>
+</div>
+<div class="otag" style="left:428px;top:388px;background:var(--indigo-bg);border-color:#c7d2fe;color:#4338ca">✅ Validated Spec</div>
+
+<!-- STEP 3 — Architecture Gate -->
+<div class="node" style="left:456px;top:185px;width:148px" onclick="showStep(3,this)" data-step="3">
+  <div class="badge" style="background:var(--purple)">3</div>
+  <div class="human-tag" style="background:#b8943f">🔴🔵 Smart Architect </div>
+  <div class="icon">🏗️</div>
+  <div class="title">Plan Review &amp; Adversarial Validation</div>
+  <div class="desc">Blue team generates plan · Red team challenges against encoded context · Confidence score gates progression</div>
+</div>
+
+<!-- STEP 4 — Code Gen -->
+<div class="node" style="left:676px;top:185px;width:148px" onclick="showStep(4,this)" data-step="4">
+  <div class="badge" style="background:var(--blue)">4</div>
+  <div class="human-tag" style="background:#4f46e5">🤖 Smart Dev</div>
+  <div class="icon">💻</div>
+  <div class="title">Agentic Code Generation</div>
+  <div class="desc">AI generates production code — grounded in client context + pattern library</div>
+</div>
+
+<!-- STEP 5 — Unit Test -->
+<div class="node" style="left:896px;top:185px;width:148px" onclick="showStep(5,this)" data-step="5">
+  <div class="badge" style="background:var(--blue)">5</div>
+  <div class="human-tag" style="background:#4f46e5">🤖 Smart QA</div>
+  <div class="icon">🧪</div>
+  <div class="title">Automated Unit Testing</div>
+  <div class="desc">AI-generated tests. &gt;95% line, &gt;90% branch coverage enforced</div>
+</div>
+<div class="otag" style="left:676px;top:338px;background:var(--blue-bg);border-color:#bfdbfe;color:#1d4ed8">📝 Source Code</div>
+<div class="otag" style="left:870px;top:338px;background:#f0fdf4;border-color:#bbf7d0;color:#15803d">🧹 Tested Code</div>
+
+<!-- STEP 6 — Integration -->
+<div class="node" style="left:478px;top:438px;width:160px" onclick="showStep(6,this)" data-step="6">
+  <div class="badge" style="background:var(--teal)">6</div>
+  <div class="human-tag" style="background:#4f46e5">🤖 SDLC-Accelerators</div>
+  <div class="icon">🔗</div>
+  <div class="title">AI Integration Test Generation</div>
+  <div class="desc">Auto-generated integration scenarios, API contract tests &amp; E2E flows</div>
+</div>
+
+<!-- STEP 7 — Mocks -->
+<div class="node" style="left:840px;top:438px;width:148px" onclick="showStep(7,this)" data-step="7">
+  <div class="badge" style="background:var(--teal)">7</div>
+  <div class="human-tag" style="background:#4f46e5">🤖 SDLC-Accelerators</div>
+  <div class="icon">🎭</div>
+  <div class="title">AI Mock Response Creator</div>
+  <div class="desc">Realistic mocks for all external deps — including failure &amp; edge cases</div>
+</div>
+<div class="otag" style="left:550px;top:583px;background:var(--teal-bg);border-color:#99f6e4;color:#0f766e">🗂️ Integration Suite</div>
+<div class="otag" style="left:720px;top:583px;background:var(--teal-bg);border-color:#99f6e4;color:#0f766e">🎭 Mocks</div>
+
+<!-- STEP 8 — Scanning -->
+<div class="node" style="left:42px;top:688px;width:225px" onclick="showStep(8,this)" data-step="8">
+  <div class="badge" style="background:var(--red)">8</div>
+  <div class="human-tag" style="background:#4f46e5">🤖 SDLC-Accelerators</div>
+  <div class="icon">🛡️</div>
+  <div class="title">Multi-Tool Code Scanning</div>
+  <div class="desc">SonarQube, OWASP, Checkstyle, Snyk, Semgrep — parallel security &amp; quality scanning</div>
+</div>
+<div class="otag" style="left:58px;top:892px;background:var(--red-bg);border-color:#fecaca;color:#b91c1c">📋 Vulnerability Report</div>
+
+<!-- STEP 9 — Auto-fix -->
+<div class="node" style="left:320px;top:698px;width:148px" onclick="showStep(9,this)" data-step="9">
+  <div class="badge" style="background:var(--red)">9</div>
+  <div class="human-tag" style="background:#4f46e5">🤖 SDLC-Accelerators</div>
+  <div class="icon">🔧</div>
+  <div class="title">AI Auto-Fix Engine</div>
+  <div class="desc">Auto-remediates vulnerabilities · Re-scans to verify · Escalates complex flaws to humans</div>
+</div>
+
+<!-- STEP 10 — Codespace -->
+<div class="node" style="left:556px;top:698px;width:155px" onclick="showStep(10,this)" data-step="10">
+  <div class="badge" style="background:var(--amber)">10</div>
+  <div class="human-tag" style="background:#4f46e5">🤖 SDLC-Accelerators</div>
+  <div class="icon">🐳</div>
+  <div class="title">Codespace Verification</div>
+  <div class="desc">Ephemeral Codespace spun up. E2E tests run with real containers. Health probes validated.</div>
+</div>
+<div class="otag" style="left:570px;top:892px;background:var(--amber-bg);border-color:#fde68a;color:#92400e">📦 Verified Container</div>
+
+<!-- STEP 11 — PR -->
+<div class="node" style="left:806px;top:698px;width:150px" onclick="showStep(11,this)" data-step="11">
+  <div class="badge" style="background:var(--amber)">11</div>
+  <div class="human-tag" style="background:#7c3aed">🤖+👤</div>
+  <div class="icon">🔀</div>
+  <div class="title">PR Generation &amp; Human Review</div>
+  <div class="desc">Pull request auto-generated with full context. Human reviewer approves. Merge triggers CI/CD.</div>
+</div>
+<div class="otag" style="left:818px;top:892px;background:var(--purple-bg);border-color:#d8b4fe;color:#6b21a8">🔀 Pull Request</div>
+
+<!-- STEP 12 — Reporting + Abstraction Deposit -->
+<div class="node" style="left:1120px;top:350px;width:350px;min-height:240px" onclick="showStep(12,this)" data-step="12">
+  <div class="badge" style="background:var(--green)">12</div>
+  <div class="icon">📊</div>
+  <div class="title" style="font-size:.88rem">Enterprise Reporting, Traceability &amp; Abstraction Deposit</div>
+  <div class="desc" style="font-size:.72rem;line-height:1.5;margin-top:6px">
+    Full audit trail from Jira ticket to deployed container:<br/><br/>
+    • Unit test coverage &amp; pass/fail rates<br/>
+    • Security scan scores &amp; remediation trails<br/>
+    • Build time &amp; deployment duration<br/>
+    • Jira → spec → plan → tasks → code → container trace<br/>
+    • Trend analytics vs. previous releases<br/>
+    • Compliance evidence for auditors<br/><br/>
+    <span style="color:#b8943f;font-weight:700">♻️ Abstraction Deposit → Pattern Library</span><br/>
+    <span style="font-size:.66rem;color:#78530a">Patterns distilled · Client data never leaves · Library compounds</span>
+  </div>
+</div>
+<div class="otag" style="left:1145px;top:625px;background:var(--green-bg);border-color:#a7f3d0;color:#047857">📄 Release Report</div>
+<div class="otag" style="left:1355px;top:625px;background:var(--gold-bg);border-color:#e8d08a;color:#78530a">♻️ Pattern Deposit</div>
+
+<!-- Aggregation badges -->
+<div style="position:absolute;left:1118px;top:660px;width:370px;z-index:6">
+  <div style="font-size:.6rem;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;text-align:center">Full end-to-end traceability</div>
+  <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center">
+    <span style="padding:2px 6px;border-radius:6px;font-size:.6rem;font-weight:700;background:rgba(79,70,229,.08);color:#4f46e5;border:1px solid rgba(79,70,229,.15)">📋 Jira</span>
+    <span style="padding:2px 6px;border-radius:6px;font-size:.6rem;font-weight:700;background:rgba(124,58,237,.08);color:#7c3aed;border:1px solid rgba(124,58,237,.15)">🏗️ Architecture</span>
+    <span style="padding:2px 6px;border-radius:6px;font-size:.6rem;font-weight:700;background:rgba(184,148,63,.08);color:#78530a;border:1px solid rgba(184,148,63,.2)">⚔️ Adversarial</span>
+    <span style="padding:2px 6px;border-radius:6px;font-size:.6rem;font-weight:700;background:rgba(37,99,235,.08);color:#2563eb;border:1px solid rgba(37,99,235,.15)">💻 Code</span>
+    <span style="padding:2px 6px;border-radius:6px;font-size:.6rem;font-weight:700;background:rgba(13,148,136,.08);color:#0d9488;border:1px solid rgba(13,148,136,.15)">🔗 Integration</span>
+    <span style="padding:2px 6px;border-radius:6px;font-size:.6rem;font-weight:700;background:rgba(220,38,38,.08);color:#dc2626;border:1px solid rgba(220,38,38,.15)">🛡️ Security</span>
+    <span style="padding:2px 6px;border-radius:6px;font-size:.6rem;font-weight:700;background:rgba(217,119,6,.08);color:#d97706;border:1px solid rgba(217,119,6,.15)">🐳 Codespace</span>
+    <span style="padding:2px 6px;border-radius:6px;font-size:.6rem;font-weight:700;background:rgba(124,58,237,.08);color:#7c3aed;border:1px solid rgba(124,58,237,.15)">🔀 PR</span>
+    <span style="padding:2px 6px;border-radius:6px;font-size:.6rem;font-weight:700;background:rgba(184,148,63,.1);color:#78530a;border:1px solid rgba(184,148,63,.25)">♻️ Pattern Deposit</span>
+  </div>
+</div>
+
+<!-- ENTERPRISE PROCESS RIBBON -->
+<div style="position:absolute;left:10px;bottom:12px;right:10px;z-index:8;
+  background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:10px;
+  padding:10px 20px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center;">
+  <div style="font-size:.62rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:1.5px;margin-right:8px">Platform X Flow</div>
+  <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap;">
+    <span style="padding:4px 10px;border-radius:6px;font-size:.62rem;font-weight:700;background:rgba(5,150,105,.2);color:#6ee7b7;border:1px solid rgba(5,150,105,.3)">🔌 Pre-Onboard</span><span style="color:#475569;font-size:.8rem;padding:0 2px">→</span>
+    <span style="padding:4px 10px;border-radius:6px;font-size:.62rem;font-weight:700;background:rgba(5,150,105,.2);color:#6ee7b7;border:1px solid rgba(5,150,105,.3)">✅ Onboarding</span><span style="color:#475569;font-size:.8rem;padding:0 2px">→</span>
+    <span style="padding:4px 10px;border-radius:6px;font-size:.62rem;font-weight:700;background:rgba(184,148,63,.2);color:#e8d08a;border:1px solid rgba(184,148,63,.3)">🏭 Context Extraction</span><span style="color:#475569;font-size:.8rem;padding:0 2px">→</span>
+    <span style="padding:4px 10px;border-radius:6px;font-size:.62rem;font-weight:700;background:rgba(79,70,229,.2);color:#a5b4fc;border:1px solid rgba(79,70,229,.3)">📋 Requirement</span><span style="color:#475569;font-size:.8rem;padding:0 2px">→</span>
+    <span style="padding:4px 10px;border-radius:6px;font-size:.62rem;font-weight:700;background:rgba(79,70,229,.2);color:#a5b4fc;border:1px solid rgba(79,70,229,.3)">👤🤖 Clarify</span><span style="color:#475569;font-size:.8rem;padding:0 2px">→</span>
+    <span style="padding:4px 10px;border-radius:6px;font-size:.62rem;font-weight:700;background:rgba(124,58,237,.2);color:#c4b5fd;border:1px solid rgba(124,58,237,.3)">🔴🔵 Plan Review</span><span style="color:#475569;font-size:.8rem;padding:0 2px">→</span>
+    <span style="padding:4px 10px;border-radius:6px;font-size:.62rem;font-weight:700;background:rgba(37,99,235,.2);color:#93c5fd;border:1px solid rgba(37,99,235,.3)">🤖 Code + Test</span><span style="color:#475569;font-size:.8rem;padding:0 2px">→</span>
+    <span style="padding:4px 10px;border-radius:6px;font-size:.62rem;font-weight:700;background:rgba(13,148,136,.2);color:#5eead4;border:1px solid rgba(13,148,136,.3)">🤖 Integration</span><span style="color:#475569;font-size:.8rem;padding:0 2px">→</span>
+    <span style="padding:4px 10px;border-radius:6px;font-size:.62rem;font-weight:700;background:rgba(220,38,38,.2);color:#fca5a5;border:1px solid rgba(220,38,38,.3)">🤖 Scan + Fix</span><span style="color:#475569;font-size:.8rem;padding:0 2px">→</span>
+    <span style="padding:4px 10px;border-radius:6px;font-size:.62rem;font-weight:700;background:rgba(217,119,6,.2);color:#fcd34d;border:1px solid rgba(217,119,6,.3)">🐳 Codespace</span><span style="color:#475569;font-size:.8rem;padding:0 2px">→</span>
+    <span style="padding:4px 10px;border-radius:6px;font-size:.62rem;font-weight:700;background:rgba(124,58,237,.2);color:#c4b5fd;border:1px solid rgba(124,58,237,.3)">👤 PR Review</span><span style="color:#475569;font-size:.8rem;padding:0 2px">→</span>
+    <span style="padding:4px 10px;border-radius:6px;font-size:.62rem;font-weight:700;background:rgba(5,150,105,.2);color:#6ee7b7;border:1px solid rgba(5,150,105,.3)">📊 Report</span><span style="color:#475569;font-size:.8rem;padding:0 2px">→</span>
+    <span style="padding:4px 10px;border-radius:6px;font-size:.62rem;font-weight:700;background:rgba(184,148,63,.2);color:#e8d08a;border:1px solid rgba(184,148,63,.3)">♻️ Pattern Deposit</span>
+  </div>
+</div>
+<!-- CONTEXT EXTRACTION MODAL -->
+<div id="ctxModal" style="display:none;position:fixed;inset:0;z-index:9999;
+  background:rgba(0,0,0,.85);backdrop-filter:blur(6px);
+  align-items:center;justify-content:center;padding:20px;"
+  onclick="if(event.target===this)this.style.display='none'">
+
+  <div style="background:#0f172a;border:1px solid rgba(184,148,63,.3);border-radius:16px;
+    width:100%;max-width:1380px;max-height:92vh;overflow-y:auto;position:relative;
+    box-shadow:0 30px 80px rgba(0,0,0,.6);">
+
+    <!-- Modal header -->
+    <div style="padding:18px 28px 14px;border-bottom:1px solid rgba(184,148,63,.2);
+      background:linear-gradient(135deg,#0f172a,#1a2744);position:sticky;top:0;z-index:10;border-radius:16px 16px 0 0;">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div>
+          <div style="font-size:.62rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#b8943f;margin-bottom:3px">Platform X Factory</div>
+          <div style="font-size:1.3rem;font-weight:700;color:#f5f2eb">Context Extraction & Knowledge Engineering Architecture</div>
+        </div>
+        <button onclick="document.getElementById('ctxModal').style.display='none'"
+          style="margin-left:auto;width:36px;height:36px;border-radius:8px;border:1px solid rgba(245,242,235,.15);
+          background:rgba(245,242,235,.05);color:#6b6b5e;cursor:pointer;font-size:1.2rem;
+          transition:all .15s;flex-shrink:0"
+          onmouseover="this.style.background='rgba(220,38,38,.2)';this.style.color='#fca5a5'"
+          onmouseout="this.style.background='rgba(245,242,235,.05)';this.style.color='#6b6b5e'">✕</button>
+      </div>
+    </div>
+
+    <div style="padding:24px 28px;display:flex;flex-direction:column;gap:6px;">
+
+      <!-- Flow label row -->
+      <div style="display:flex;gap:6px;align-items:stretch;margin-bottom:4px;">
+        <div style="flex:2.2;text-align:center;font-size:.6rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#94a3b8;padding:4px 0">LAYER 1 — DATA SOURCES</div>
+        <div style="width:36px;flex-shrink:0"></div>
+        <div style="flex:2.2;text-align:center;font-size:.6rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#94a3b8;padding:4px 0">LAYER 2 — REFINEMENT PIPELINE</div>
+        <div style="width:36px;flex-shrink:0"></div>
+        <div style="flex:1.8;text-align:center;font-size:.6rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#94a3b8;padding:4px 0">LAYER 3 — KNOWLEDGE BASE</div>
+        <div style="width:36px;flex-shrink:0"></div>
+        <div style="flex:1.8;text-align:center;font-size:.6rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#94a3b8;padding:4px 0">LAYER 4 — PRESENTMENT</div>
+      </div>
+
+      <!-- Main row -->
+      <div style="display:flex;gap:6px;align-items:stretch;">
+
+        <!-- ── LAYER 1: DATA SOURCES ── -->
+        <div style="flex:2.2;display:flex;flex-direction:column;gap:6px;">
+
+          <!-- Modern Code -->
+          <div style="background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.3);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:.62rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#60a5fa;margin-bottom:8px;display:flex;align-items:center;gap:6px">
+              <span style="width:6px;height:6px;border-radius:50%;background:#60a5fa;display:inline-block;flex-shrink:0"></span>
+              Modern Code — AST Available
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+              <span class="ctx-tag blue">☕ Java / Spring</span>
+              <span class="ctx-tag blue">🐍 Python</span>
+              <span class="ctx-tag blue">⚡ TypeScript</span>
+              <span class="ctx-tag blue">⚙️ C# / .NET</span>
+              <span class="ctx-tag blue">🦀 Go / Rust</span>
+            </div>
+            <div style="font-size:.58rem;color:rgba(96,165,250,.6);margin-top:6px;font-style:italic">AST parsing · dependency graphs · semantic analysis · call chains</div>
+          </div>
+
+          <!-- Legacy Code -->
+          <div style="background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.3);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:.62rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#fbbf24;margin-bottom:8px;display:flex;align-items:center;gap:6px">
+              <span style="width:6px;height:6px;border-radius:50%;background:#fbbf24;display:inline-block;flex-shrink:0"></span>
+              Legacy Code — No Native AST
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+              <span class="ctx-tag amber">🏛️ COBOL / CICS</span>
+              <span class="ctx-tag amber">📁 JCL</span>
+              <span class="ctx-tag amber">🗄️ DB2 / VSAM</span>
+              <span class="ctx-tag amber">⚙️ PL/I</span>
+              <span class="ctx-tag amber">📟 Assembler</span>
+            </div>
+            <div style="font-size:.58rem;color:rgba(251,191,36,.6);margin-top:6px;font-style:italic">Pattern-based parsing · LLM-assisted extraction · copybook analysis</div>
+          </div>
+
+          <!-- Enterprise Docs -->
+          <div style="background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.3);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:.62rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#a78bfa;margin-bottom:8px;display:flex;align-items:center;gap:6px">
+              <span style="width:6px;height:6px;border-radius:50%;background:#a78bfa;display:inline-block;flex-shrink:0"></span>
+              Enterprise Documentation
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+              <span class="ctx-tag purple">📘 Confluence</span>
+              <span class="ctx-tag purple">📁 SharePoint</span>
+              <span class="ctx-tag purple">📄 ADRs / Runbooks</span>
+              <span class="ctx-tag purple">📊 Process Maps</span>
+              <span class="ctx-tag purple">📋 Wiki / Specs</span>
+            </div>
+          </div>
+
+          <!-- FS Domain Sources -->
+          <div style="background:rgba(13,148,136,.08);border:1px solid rgba(13,148,136,.3);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:.62rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#2dd4bf;margin-bottom:8px;display:flex;align-items:center;gap:6px">
+              <span style="width:6px;height:6px;border-radius:50%;background:#2dd4bf;display:inline-block;flex-shrink:0"></span>
+              FS Domain Standards
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+              <span class="ctx-tag teal">🏦 BIAN Service Domains</span>
+              <span class="ctx-tag teal">📡 SWIFT MT/MX</span>
+              <span class="ctx-tag teal">🇪🇺 ISO 20022</span>
+              <span class="ctx-tag teal">⚖️ Regulatory Docs</span>
+              <span class="ctx-tag teal">📜 PSD2 / DORA</span>
+              <span class="ctx-tag teal">🏛️ Basel / FRTB</span>
+            </div>
+          </div>
+
+          <!-- Tribal Knowledge -->
+          <div style="background:rgba(236,72,153,.08);border:1px solid rgba(236,72,153,.3);border-radius:10px;padding:12px 14px;">
+            <div style="font-size:.62rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#f472b6;margin-bottom:8px;display:flex;align-items:center;gap:6px">
+              <span style="width:6px;height:6px;border-radius:50%;background:#f472b6;display:inline-block;flex-shrink:0"></span>
+              Tribal Knowledge
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+              <span class="ctx-tag pink">🎙️ SME Interviews</span>
+              <span class="ctx-tag pink">📹 Session Recordings</span>
+              <span class="ctx-tag pink">💬 Slack / Teams</span>
+              <span class="ctx-tag pink">📧 Email Threads</span>
+              <span class="ctx-tag pink">🧠 Workshop Notes</span>
+            </div>
+            <div style="font-size:.58rem;color:rgba(244,114,182,.6);margin-top:6px;font-style:italic">Transcription → NLP extraction → SME validation</div>
+          </div>
+
+        </div>
+
+        <!-- Arrow 1→2 -->
+        <div style="width:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <div style="width:1px;flex:1;background:linear-gradient(to bottom,transparent,rgba(184,148,63,.6),transparent)"></div>
+            <div style="font-size:.9rem;color:#b8943f;animation:pulse 2s ease-in-out infinite">▶</div>
+            <div style="width:1px;flex:1;background:linear-gradient(to bottom,transparent,rgba(184,148,63,.6),transparent)"></div>
+          </div>
+        </div>
+
+        <!-- ── LAYER 2: REFINEMENT PIPELINE ── -->
+        <div style="flex:2.2;display:flex;flex-direction:column;gap:0;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:12px;overflow:hidden;">
+          <div style="padding:8px 14px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.06);">
+            <span style="font-size:.62rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#94a3b8">Refinement Pipeline</span>
+          </div>
+
+          <!-- Stage 1: Extract -->
+          <div class="pipe-stage" style="border-left:3px solid #60a5fa;">
+            <div class="pipe-num" style="background:#1e3a5f;color:#60a5fa">1</div>
+            <div class="pipe-body">
+              <div class="pipe-title">Extract</div>
+              <div class="pipe-desc">Ingest from all sources. AST parsing for modern code. Pattern + LLM-based extraction for COBOL/legacy. NLP transcription for tribal knowledge. Schema parsing for BIAN/SWIFT specs.</div>
+            </div>
+          </div>
+          <div class="pipe-arrow">↓</div>
+
+          <!-- Stage 2: Normalise -->
+          <div class="pipe-stage" style="border-left:3px solid #a78bfa;">
+            <div class="pipe-num" style="background:#2d1f5e;color:#a78bfa">2</div>
+            <div class="pipe-body">
+              <div class="pipe-title">Normalise</div>
+              <div class="pipe-desc">Resolve encoding, format, and structural inconsistencies. Deduplicate entities. Standardise terminology against base vocabulary. Map FS domain terms to internal ontology seeds.</div>
+            </div>
+          </div>
+          <div class="pipe-arrow">↓</div>
+
+          <!-- Stage 3: Enrich + SME -->
+          <div class="pipe-stage" style="border-left:3px solid #f472b6;background:rgba(236,72,153,.05);">
+            <div class="pipe-num" style="background:#4a1535;color:#f472b6">3</div>
+            <div class="pipe-body">
+              <div class="pipe-title">Enrich <span style="font-size:.6rem;padding:1px 6px;border-radius:4px;background:rgba(5,150,105,.2);color:#6ee7b7;margin-left:4px;font-weight:800">👤 SME GATE</span></div>
+              <div class="pipe-desc">Human SME validation and authoring. Validates AI-extracted entities. Adds tacit knowledge never in any document. Flags misclassifications. Authors missing domain rules.</div>
+            </div>
+          </div>
+          <div class="pipe-arrow">↓</div>
+
+          <!-- Stage 4: Ontology -->
+          <div class="pipe-stage" style="border-left:3px solid #b8943f;background:rgba(184,148,63,.05);">
+            <div class="pipe-num" style="background:#3d2e08;color:#e8d08a">4</div>
+            <div class="pipe-body">
+              <div class="pipe-title">Progressive Ontology Identification <span style="font-size:.6rem;padding:1px 6px;border-radius:4px;background:rgba(184,148,63,.2);color:#e8d08a;margin-left:4px;font-weight:800">ITERATIVE</span></div>
+              <div class="pipe-desc">Ontology emerges across engagements — not designed upfront. Each engagement confirms, extends, or refines node types and relationship schemas. Architect reviews ontology evolution PRs.</div>
+            </div>
+          </div>
+          <div class="pipe-arrow">↓</div>
+
+          <!-- Stage 5: Validate -->
+          <div class="pipe-stage" style="border-left:3px solid #34d399;">
+            <div class="pipe-num" style="background:#0a3028;color:#34d399">5</div>
+            <div class="pipe-body">
+              <div class="pipe-title">Validate</div>
+              <div class="pipe-desc">Consistency checks against ontology schema. Referential integrity across node types. Confidence scoring per entity. Low-confidence entities flagged for SME review before graph ingest.</div>
+            </div>
+          </div>
+          <div class="pipe-arrow">↓</div>
+
+          <!-- Stage 6: Classify + Ingest -->
+          <div class="pipe-stage" style="border-left:3px solid #2dd4bf;">
+            <div class="pipe-num" style="background:#0a2d2a;color:#2dd4bf">6</div>
+            <div class="pipe-body">
+              <div class="pipe-title">Classify + Graph Ingest</div>
+              <div class="pipe-desc">Entities classified to node types. Relationships resolved and typed. Versioned batch committed to graph store. Embedding vectors generated per node for hybrid retrieval.</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Arrow 2→3 -->
+        <div style="width:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <div style="width:1px;flex:1;background:linear-gradient(to bottom,transparent,rgba(184,148,63,.6),transparent)"></div>
+            <div style="font-size:.9rem;color:#b8943f;animation:pulse 2s ease-in-out infinite .5s">▶</div>
+            <div style="width:1px;flex:1;background:linear-gradient(to bottom,transparent,rgba(184,148,63,.6),transparent)"></div>
+          </div>
+        </div>
+
+        <!-- ── LAYER 3: KNOWLEDGE BASE ── -->
+        <div style="flex:1.8;display:flex;flex-direction:column;gap:6px;">
+
+          <!-- GraphRAG core -->
+          <div style="background:linear-gradient(135deg,rgba(184,148,63,.1),rgba(184,148,63,.04));border:1.5px solid rgba(184,148,63,.4);border-radius:12px;padding:14px;">
+            <div style="font-size:.7rem;font-weight:800;color:#e8d08a;margin-bottom:4px">GraphRAG Knowledge Base</div>
+            <div style="font-size:.62rem;color:rgba(232,208,138,.6);margin-bottom:10px;font-style:italic">Technology-agnostic · Neo4j as reference implementation</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;">
+              <span class="ctx-tag gold">🔗 Graph Store</span>
+              <span class="ctx-tag gold">🧮 Vector Index</span>
+              <span class="ctx-tag gold">🔍 Hybrid Retrieval</span>
+              <span class="ctx-tag gold">📈 Versioned</span>
+              <span class="ctx-tag gold">🔄 Dynamic</span>
+            </div>
+            <div style="font-size:.58rem;color:rgba(184,148,63,.5);font-style:italic">Graph traversal + semantic similarity · context-aware retrieval</div>
+          </div>
+
+          <!-- Ontology -->
+          <div style="background:rgba(15,23,42,.6);border:1px solid rgba(184,148,63,.25);border-radius:10px;padding:12px 14px;flex:1;">
+            <div style="font-size:.62rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#b8943f;margin-bottom:8px">Canonical Payments Knowledge Graph</div>
+
+            <!-- Core types -->
+            <div style="font-size:.58rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px">Core Payment Types</div>
+            <div style="display:flex;flex-direction:column;gap:2px;margin-bottom:8px;">
+              <div class="onto-row" style="background:rgba(37,99,235,.12);border-color:rgba(37,99,235,.3)">
+                <span class="onto-type" style="color:#60a5fa">PaymentType</span>
+                <span class="onto-desc">e.g. SWIFT MT103, SEPA SCT, RTGS Wire</span>
+              </div>
+              <div class="onto-row" style="background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.2)">
+                <span class="onto-type" style="color:#93c5fd">PaymentInstrument</span>
+                <span class="onto-desc">Credit Transfer, Direct Debit, FX</span>
+              </div>
+              <div class="onto-row" style="background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.2)">
+                <span class="onto-type" style="color:#93c5fd">PaymentRail</span>
+                <span class="onto-desc">SWIFT, TARGET2, CHAPS, FEDWIRE, FPS</span>
+              </div>
+              <div class="onto-row" style="background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.2)">
+                <span class="onto-type" style="color:#93c5fd">PaymentCorridor</span>
+                <span class="onto-desc">Domestic GBP, Cross-border USD-INR</span>
+              </div>
+            </div>
+
+            <!-- Business Rules -->
+            <div style="font-size:.58rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px">Business Rules Hierarchy</div>
+            <div style="display:flex;flex-direction:column;gap:2px;margin-bottom:8px;">
+              <div class="onto-row" style="background:rgba(220,38,38,.12);border-color:rgba(220,38,38,.3)">
+                <span class="onto-type" style="color:#fca5a5">BusinessRule</span>
+                <span class="onto-desc">Parent type for all rule subtypes</span>
+              </div>
+              <div style="padding-left:10px;display:flex;flex-direction:column;gap:2px;">
+                <div class="onto-row" style="background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.2)">
+                  <span class="onto-type" style="color:#fca5a5;font-size:.56rem">↳ RoutingRule</span>
+                  <span class="onto-desc">Which rail/network a payment takes</span>
+                </div>
+                <div class="onto-row" style="background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.2)">
+                  <span class="onto-type" style="color:#fca5a5;font-size:.56rem">↳ ValidationRule</span>
+                  <span class="onto-desc">Accept or reject conditions</span>
+                </div>
+                <div class="onto-row" style="background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.2)">
+                  <span class="onto-type" style="color:#fca5a5;font-size:.56rem">↳ EnrichmentRule</span>
+                  <span class="onto-desc">Adds or modifies payment fields</span>
+                </div>
+                <div class="onto-row" style="background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.2)">
+                  <span class="onto-type" style="color:#fca5a5;font-size:.56rem">↳ SLARule</span>
+                  <span class="onto-desc">Cutoffs, value dates, windows</span>
+                </div>
+                <div class="onto-row" style="background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.2)">
+                  <span class="onto-type" style="color:#fca5a5;font-size:.56rem">↳ ChargeRule</span>
+                  <span class="onto-desc">Fees, charges, FX conventions</span>
+                </div>
+                <div class="onto-row" style="background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.2)">
+                  <span class="onto-type" style="color:#fca5a5;font-size:.56rem">↳ ComplianceRule</span>
+                  <span class="onto-desc">Sanctions, AML, regulatory triggers</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lifecycle + Participants -->
+            <div style="font-size:.58rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px">Lifecycle & Participants</div>
+            <div style="display:flex;flex-direction:column;gap:2px;">
+              <div class="onto-row" style="background:rgba(13,148,136,.1);border-color:rgba(13,148,136,.3)">
+                <span class="onto-type" style="color:#5eead4">PaymentState</span>
+                <span class="onto-desc">Named lifecycle stage</span>
+              </div>
+              <div class="onto-row" style="background:rgba(13,148,136,.07);border-color:rgba(13,148,136,.2)">
+                <span class="onto-type" style="color:#99f6e4">PaymentEvent</span>
+                <span class="onto-desc">Triggers state transitions</span>
+              </div>
+              <div class="onto-row" style="background:rgba(13,148,136,.07);border-color:rgba(13,148,136,.2)">
+                <span class="onto-type" style="color:#99f6e4">IntegrationPoint</span>
+                <span class="onto-desc">External systems: GPP, scheme gateways</span>
+              </div>
+              <div class="onto-row" style="background:rgba(13,148,136,.07);border-color:rgba(13,148,136,.2)">
+                <span class="onto-type" style="color:#99f6e4">Party</span>
+                <span class="onto-desc">Ordering bank, beneficiary, correspondent</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Arrow 3→4 -->
+        <div style="width:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <div style="width:1px;flex:1;background:linear-gradient(to bottom,transparent,rgba(184,148,63,.6),transparent)"></div>
+            <div style="font-size:.9rem;color:#b8943f;animation:pulse 2s ease-in-out infinite 1s">▶</div>
+            <div style="width:1px;flex:1;background:linear-gradient(to bottom,transparent,rgba(184,148,63,.6),transparent)"></div>
+          </div>
+        </div>
+
+        <!-- ── LAYER 4: PRESENTMENT ── -->
+        <div style="flex:1.8;display:flex;flex-direction:column;gap:6px;">
+
+          <!-- Interface switcher -->
+          <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px;">
+            <div style="font-size:.65rem;font-weight:800;color:#f5f2eb;margin-bottom:10px">Unified Presentment Interface</div>
+            <div style="display:flex;gap:0;border:1px solid rgba(255,255,255,.1);border-radius:8px;overflow:hidden;margin-bottom:10px;">
+              <div id="modeChat" onclick="switchMode('chat')" style="flex:1;padding:6px;text-align:center;cursor:pointer;background:rgba(37,99,235,.3);border-right:1px solid rgba(255,255,255,.1);transition:all .2s;">
+                <div style="font-size:.65rem;font-weight:700;color:#93c5fd">💬 Chat</div>
+              </div>
+              <div id="modeAgent" onclick="switchMode('agent')" style="flex:1;padding:6px;text-align:center;cursor:pointer;background:rgba(255,255,255,.03);transition:all .2s;">
+                <div style="font-size:.65rem;font-weight:700;color:#94a3b8">🤖 Agent</div>
+              </div>
+            </div>
+
+            <!-- Chat mode -->
+            <div id="chatMode" style="display:block;">
+              <div style="background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.2);border-radius:8px;padding:10px;margin-bottom:8px;">
+                <div style="font-size:.62rem;font-weight:700;color:#93c5fd;margin-bottom:6px">Conversational Interface</div>
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  <div style="background:rgba(37,99,235,.15);border-radius:6px 6px 6px 0;padding:6px 8px;font-size:.62rem;color:#bfdbfe;max-width:90%">What are the validation rules for a SWIFT MT103 payment corridor USD-INR?</div>
+                  <div style="background:rgba(255,255,255,.06);border-radius:6px 6px 0 6px;padding:6px 8px;font-size:.62rem;color:#e2e8f0;align-self:flex-end;max-width:95%">GraphRAG retrieves: ValidationRule nodes linked to PaymentType(MT103) + PaymentCorridor(USD-INR)...</div>
+                </div>
+              </div>
+              <div style="font-size:.58rem;color:rgba(148,163,184,.6);font-style:italic">Ad-hoc queries · exploratory knowledge discovery · instant domain lookups</div>
+            </div>
+
+            <!-- Agent mode -->
+            <div id="agentMode" style="display:none;">
+              <div style="background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:8px;padding:10px;margin-bottom:8px;">
+                <div style="font-size:.62rem;font-weight:700;color:#c4b5fd;margin-bottom:6px">Tuned Agent Systems</div>
+                <div style="font-size:.58rem;color:rgba(196,181,253,.7);font-style:italic">Orchestrated pipelines producing specific structured outputs</div>
+              </div>
+              <div style="font-size:.58rem;color:rgba(148,163,184,.6);font-style:italic">Purpose-built agents tuned to domain outputs</div>
+            </div>
+          </div>
+
+          <!-- BA / PO Acceleration outputs -->
+          <div style="background:linear-gradient(135deg,rgba(5,150,105,.08),rgba(5,150,105,.03));border:1px solid rgba(5,150,105,.3);border-radius:12px;padding:14px;flex:1;">
+            <div style="font-size:.65rem;font-weight:800;color:#6ee7b7;margin-bottom:4px">BA & PO Acceleration</div>
+            <div style="font-size:.58rem;color:rgba(110,231,183,.5);margin-bottom:10px;font-style:italic">Tuned agents producing requirement-cycle artefacts</div>
+
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <div class="output-card" style="border-color:rgba(37,99,235,.3);background:rgba(37,99,235,.08)">
+                <span class="out-icon">📋</span>
+                <div>
+                  <div class="out-title" style="color:#93c5fd">User Story Generator</div>
+                  <div class="out-desc">Context-grounded stories with [AR]/[VO]/[DE] annotations pre-populated from graph</div>
+                </div>
+              </div>
+              <div class="output-card" style="border-color:rgba(124,58,237,.3);background:rgba(124,58,237,.08)">
+                <span class="out-icon">✅</span>
+                <div>
+                  <div class="out-title" style="color:#c4b5fd">Acceptance Criteria Drafter</div>
+                  <div class="out-desc">Given/When/Then from BusinessRule nodes — routing, validation, SLA constraints surfaced automatically</div>
+                </div>
+              </div>
+              <div class="output-card" style="border-color:rgba(217,119,6,.3);background:rgba(217,119,6,.08)">
+                <span class="out-icon">🔍</span>
+                <div>
+                  <div class="out-title" style="color:#fcd34d">Domain Language Validator</div>
+                  <div class="out-desc">Flags synonyms, ambiguous terms, naming conflicts against canonical ontology before spec is written</div>
+                </div>
+              </div>
+              <div class="output-card" style="border-color:rgba(220,38,38,.3);background:rgba(220,38,38,.08)">
+                <span class="out-icon">❓</span>
+                <div>
+                  <div class="out-title" style="color:#fca5a5">Gap & Ambiguity Detector</div>
+                  <div class="out-desc">Identifies missing rules, undefined corridors, undocumented edge cases from graph traversal</div>
+                </div>
+              </div>
+              <div class="output-card" style="border-color:rgba(13,148,136,.3);background:rgba(13,148,136,.08)">
+                <span class="out-icon">🗺️</span>
+                <div>
+                  <div class="out-title" style="color:#5eead4">Impact Analyser</div>
+                  <div class="out-desc">Shows which PaymentTypes, Corridors, Rules are affected by a proposed change — before a line of code is written</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Bottom principle bar -->
+      <div style="margin-top:10px;padding:10px 16px;background:rgba(184,148,63,.06);border:1px solid rgba(184,148,63,.2);border-radius:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span style="font-size:.62rem;font-weight:800;color:#e8d08a;letter-spacing:1px;text-transform:uppercase;white-space:nowrap">Platform X Principle</span>
+        <span style="font-size:.62rem;color:rgba(232,208,138,.7)">The ontology is never designed upfront — it is discovered progressively across engagements, validated by humans, and versioned in Git. Every engagement makes the graph richer. The graph makes every future engagement faster.</span>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div><!-- end canvas -->
+
+<!-- ═══════════════════════════════════════════════════════════════
+     DETAIL PANEL
+═══════════════════════════════════════════════════════════════════ -->
+<div class="detail-panel" id="detailPanel">
+  <div class="panel-header">
+    <span class="p-icon" id="panelIcon"></span>
+    <span class="p-title" id="panelTitle"></span>
+    <span class="p-step" id="panelStep"></span>
+    <button class="panel-close" onclick="closePanel()" title="Close">&times;</button>
+  </div>
+  <div class="panel-body" id="panelBody"></div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="leg"><span class="leg-dot" style="background:#059669"></span>👤 Human Gate</div>
+  <div class="leg"><span class="leg-dot" style="background:#4f46e5"></span>🤖 Agentic (AI)</div>
+  <div class="leg"><span class="leg-dot" style="background:#7c3aed"></span>🤖+👤 Collaborative</div>
+  <div class="leg"><span class="leg-dot" style="background:#b8943f"></span>🏭 Pattern Library</div>
+  <div class="leg"><span class="leg-dot" style="background:#b8943f;border:2px dashed #b8943f;background:none"></span>♻️ Feedback Loop</div>
+  <div class="leg" style="margin-left:12px">
+    <svg width="22" height="6"><line x1="0" y1="3" x2="20" y2="3" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4 3"><animate attributeName="stroke-dashoffset" from="0" to="-14" dur="1s" repeatCount="indefinite"/></line></svg>
+    Clarification
+  </div>
+  <div class="leg">
+    <svg width="22" height="6"><line x1="0" y1="3" x2="20" y2="3" stroke="#b8943f" stroke-width="2" stroke-dasharray="4 3"><animate attributeName="stroke-dashoffset" from="0" to="-14" dur="1s" repeatCount="indefinite"/></line></svg>
+    Pattern Library
+  </div>
+  <div class="leg">
+    <svg width="22" height="6"><line x1="0" y1="3" x2="20" y2="3" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3"><animate attributeName="stroke-dashoffset" from="0" to="-14" dur="1s" repeatCount="indefinite"/></line></svg>
+    Code Gen
+  </div>
+  <div class="leg">
+    <svg width="22" height="6"><line x1="0" y1="3" x2="20" y2="3" stroke="#059669" stroke-width="2" stroke-dasharray="4 3"><animate attributeName="stroke-dashoffset" from="0" to="-14" dur="1s" repeatCount="indefinite"/></line></svg>
+    Reporting
+  </div>
+  <div class="leg" style="margin-left:10px;color:#94a3b8;font-size:.66rem"><i>Click any step → detail panel</i></div>
+</div>
+
+<script>
+
+const FILE_CONTENT = {
+"context/vocabulary/technical-ontology.md": `# Technical Ontology
+
+> When we use these terms in this organisation, they mean **exactly** what is defined below.
+> **Owner:** Architect. **Loaded:** Every delivery phase, every session.
+
+---
+
+## Infrastructure & Platform
+
+| Term | Our meaning | NOT this | Stages | Example |
+|------|-------------|----------|--------|---------|
+| Service | A deployable unit owning one Bounded Context | DDD Domain Service | All | \`payment-service\` |
+| Event | A message representing something that happened. Named past-tense. | UI framework event | Design, Build | \`PaymentCaptured\` |
+| Repository | A DDD Repository interface for aggregate persistence | Version-control repo | Design, Build | \`PaymentRepository.findById()\` |
+| Gateway | An API Gateway at the ingress layer | Payment Gateway (3rd party) | Design, Build | Routes \`/payments/**\` |
+| Pipeline | A CI/CD workflow that builds, tests, and deploys | Message streaming pipeline | Build, Verify | \`mvn verify\` → deploy |
+| Contract | An API specification (OpenAPI/AsyncAPI) | Legal contract | Design, Build | \`openapi.yml\` |
+| Migration | A versioned, immutable schema-change script | Cloud migration | Build, Operate | \`V1__create_payments_table.sql\` |
+| Module | A build module within a multi-module project | Package manager module | Build | \`payment-domain-core\` |
+| Container | An OCI container image for a single deployable unit | IoC container | Build, Operate | \`payment-service:1.2.3\` |
+| Probe | A health check called by the orchestrator | Test probe | Operate | \`/actuator/health/readiness\` |
+
+---
+
+## Hexagonal Architecture
+
+| Term | Our meaning | NOT this | Stages | Example |
+|------|-------------|----------|--------|---------|
+| Port | Interface isolating domain from external concerns | Network/TCP port | Design, Build | \`PaymentRepository\` (output), \`CapturePaymentUseCase\` (input) |
+| Adapter | Implementation connecting a port to a technology | Gang-of-Four Adapter | Design, Build | \`PaymentController\` (driving), \`JpaPaymentRepository\` (driven) |
+| Helper | Application-layer transactional class for one use case | Generic utility class | Build | \`CapturePaymentHelper\` |
+| CommandHandler | Maps transport DTOs to domain types. No logic — mapping only. | Controller | Build | \`CapturePaymentCommandHandler\` |
+| ACL | Anti-Corruption Layer — translator between bounded contexts | REST client | Design, Build | \`FraudServiceAcl\` |
+| Saga | Long-running process coordinating state across aggregates | Database saga | Design, Build | \`PaymentSaga\` |
+| Outbox | Pattern writing domain events to outbox table in same transaction | Email outbox | Design, Build | \`outbox_events\` table |
+
+---
+
+## DevOps & Operations
+
+| Term | Our meaning | NOT this | Stages | Example |
+|------|-------------|----------|--------|---------|
+| Deployment | Release of a container image via CI/CD pipeline | Manual server update | Build, Operate | \`payment-service:1.2.3\` to staging |
+| Rollback | Redeploying the previous known-good image | Git revert | Operate | Revert from \`1.2.3\` to \`1.2.2\` |
+| Blue-Green | Two identical environments alternating as live/idle | A/B testing | Operate | Traffic switches from blue to green |
+| Canary | Small % of traffic routes to new version first | Feature flag | Operate | 5% to \`1.2.3\`, 95% to \`1.2.2\` |
+| SLA | Service Level Agreement — contractual availability/latency target | SLO (internal target) | Operate | 99.9% availability, p95 < 500ms |
+| Incident | Unplanned degradation or outage requiring immediate attention | Bug | Operate | \`payment-service\` returning 503 |`,
+
+"context/vocabulary/payment-language.md": `# Payment Context — Domain Language
+
+> **Owned by**: Business Analyst / Domain Expert
+> **Bounded Context**: Payment Processing
+
+---
+
+## Rules
+
+1. **Code reflects the model** — method is \`capture()\`, not \`processPayment()\`
+2. **Terms come from domain experts** — not from technical patterns
+3. **Event names are past tense** — \`PaymentInitiated\`, \`PaymentCaptured\`
+4. **Command names are present imperative** — \`InitiatePayment\`, \`CapturePayment\`
+5. **No synonyms in code** — pick one term per concept, use it everywhere
+
+---
+
+## Vocabulary
+
+| Term | Definition | Type | Lifecycle |
+|------|------------|------|-----------|
+| Payment | A request by a cardholder to transfer funds to a merchant | Aggregate Root | INITIATED → AUTHORISED → CAPTURED / CANCELLED |
+| Merchant | A registered business entity that accepts payments | Aggregate Root | |
+| Amount | A quantity of money with a specific currency | Value Object | Enforces currency compatibility |
+| Currency | ISO-4217 code identifying the money denomination | Value Object | Must be from supported currencies list |
+| PaymentInitiated | A payment transaction was created in the system | Domain Event | |
+| PaymentAuthorised | A payment was approved by the payment gateway | Domain Event | |
+| PaymentCaptured | Funds were actually moved after authorisation | Domain Event | |
+| PaymentCancelled | A payment was cancelled | Domain Event | |
+| InitiatePayment | Create a new payment request | Command | |
+| CapturePayment | Move the authorised funds | Command | |
+| CancelPayment | Cancel a payment | Command | |
+
+---
+
+## Anti-patterns
+
+| Avoid | Use instead | Why |
+|-------|-------------|-----|
+| \`process()\` | \`initiate()\`, \`capture()\`, \`settle()\` | Use the domain verb |
+| \`data\`, \`info\`, \`details\` suffixes | Use the concept name directly | Noise words obscure meaning |
+| \`Manager\`, \`Handler\` as class names | Name the behaviour: \`PaymentSaga\` | Technical patterns ≠ domain concepts |`,
+
+"context/domain-model/aggregate-rules.md": `# Aggregate Rules
+
+> Tactical DDD rules for aggregate design and implementation.
+> **Owner:** Architect. **Loaded:** Design, Build phases.
+
+---
+
+## Base Types
+
+- \`BaseEntity<ID>\` — entity base (id field, equality by id)
+- \`AggregateRoot<ID>\` — aggregate root base (holds domain event collection)
+
+## Aggregate Design Principles
+
+- One **Aggregate Root** — external objects hold only the root's typed ID
+- State changes through intention-revealing methods: \`initiate()\`, \`capture()\`, \`cancel()\`
+- Aggregates protect their own invariants — validation in controllers gets bypassed
+- Aggregates do not call repositories or external services — they produce Domain Events after persistence
+- Cross-aggregate: typed ID references only
+
+## Typed IDs
+
+\`\`\`
+class PaymentId extends BaseId<UUID>
+\`\`\`
+Avoid raw \`UUID\`, \`Long\`, or \`String\` as identifiers in domain APIs.
+
+## Factory Methods
+
+\`\`\`
+// Creation — full validation
+Payment.create(merchantId: MerchantId, amount: Money) → Payment
+
+// Reconstruction — NO validation — used by dataaccess layer ONLY
+Payment.reconstruct(id, merchantId, amount, status, version) → Payment
+\`\`\`
+
+## Optimistic Locking
+
+\`\`\`
+version: Long  // incremented by persistence layer on each save
+\`\`\`
+
+## User Story Annotation
+
+Mark aggregate root with \`[AR]\`, value objects with \`[VO]\`, domain events with \`[DE]\`:
+
+\`\`\`
+As a merchant,
+I want to initiate a payment [AR: Payment] for a customer order,
+so that I can collect funds when the order is placed.
+
+Acceptance criteria:
+- A payment [AR: Payment] is created with an amount [VO: Money] and currency [VO: Currency]
+- The payment is associated with a merchant [AR ref: MerchantId — ID reference only]
+- A PaymentInitiated [DE] event is published for downstream systems
+\`\`\``,
+
+"context/domain-model/context-map.md": `# Context Map
+
+> Bounded Contexts, their responsibilities, and relationships.
+
+---
+
+## Bounded Contexts
+
+| Context | Responsibility | Key Aggregates |
+|---------|---------------|----------------|
+| PaymentProcessing | Authorise, capture, and cancel card payments | Payment, PaymentMethod |
+| FraudDetection | Score transactions for fraud risk | FraudCheck, RiskProfile |
+| Settlement | Calculate and execute merchant settlements | Settlement, SettlementBatch |
+| Identity | Manage merchant and operator identities | Merchant, Operator |
+| Notification | Deliver transactional notifications | NotificationRequest, DeliveryAttempt |
+
+---
+
+## Context Relationships
+
+| Upstream | Downstream | Pattern | Mechanism |
+|----------|-----------|---------|-----------|
+| PaymentProcessing | FraudDetection | Customer-Supplier | Synchronous REST |
+| PaymentProcessing | Settlement | Published Language | Kafka events |
+| PaymentProcessing | Notification | Published Language | Kafka events |
+| Identity | PaymentProcessing | Anti-Corruption Layer | REST + JWT |
+
+---
+
+## Event Flows
+
+\`\`\`
+PaymentProcessing --[PaymentInitiated]--> FraudDetection (sync)
+PaymentProcessing --[PaymentCaptured]--> Settlement
+PaymentProcessing --[PaymentAuthorised]--> Notification
+PaymentProcessing --[PaymentCancelled]--> Notification
+Settlement        --[SettlementCompleted]--> Notification
+\`\`\``,
+
+"context/domain-model/event-rules.md": `# Domain Event Rules
+
+> **Owner:** Architect. **Loaded:** Design, Build phases.
+
+---
+
+## Naming
+
+- **Past tense** — events represent facts that have already occurred
+- Examples: \`PaymentInitiated\`, \`MerchantOnboarded\`, \`PaymentCancelled\`
+- Anti-pattern: \`ProcessPayment\` (this is a command, not an event)
+
+## Structure
+
+\`\`\`
+record PaymentInitiated {
+    eventId: UUID
+    paymentId: PaymentId
+    merchantId: MerchantId
+    amount: Money
+    occurredAt: Instant
+}
+\`\`\`
+
+## Publication
+
+- Published via **Transactional Outbox** pattern
+- Guarantees **at-least-once delivery** — consumers must be idempotent
+- Events are written to outbox table in same transaction as aggregate change
+
+## Rules
+
+- Events are **immutable** — once created, never modified
+- Events MUST NOT contain mutable objects or framework types
+- Events created by the **application-layer Helper** after persistence, NOT by the aggregate`,
+
+"context/domain-model/value-object-rules.md": `# Value Object Rules
+
+> **Owner:** Architect. **Loaded:** Design, Build phases.
+
+---
+
+## Core Rules
+
+- **Immutable** — all state set at construction, no setters
+- **Equality by value**, not reference
+- **Self-validating**: throw \`DomainException\` on invalid input at construction
+
+## Examples
+
+| Value Object | Purpose | Validation |
+|-------------|---------|------------|
+| \`Money\` | Amount with currency | Currency compatibility; never add different currencies |
+| \`Currency\` | ISO currency code | Must be valid ISO 4217 |
+| \`CardNumber\` | Masked card reference | Format validation (no PII in domain) |
+| \`MerchantId\` | Typed ID for Merchant aggregate | Non-null UUID |
+
+## Money Arithmetic
+
+\`\`\`
+Money.add(other: Money) → Money
+    if this.currency ≠ other.currency →
+        throw DomainException("Cannot add amounts of different currencies")
+    return new Money(this.amount + other.amount, this.currency)
+\`\`\``,
+
+"context/domain-model/repository-rules.md": `# Repository Rules
+
+> **Owner:** Architect. **Loaded:** Design, Build phases.
+
+---
+
+## Interface in Domain Layer
+
+\`\`\`
+interface PaymentRepository {
+    save(Payment payment) → Payment
+    findById(PaymentId id) → Optional<Payment>
+}
+\`\`\`
+
+- Return types are DOMAIN objects, not persistence entity types
+- Uses typed IDs, not raw primitives
+- No framework-generated query methods — this is a domain interface
+
+## Implementation in Infrastructure
+
+- Implementation in **dataaccess** module
+- Uses persistence entities internally, maps to/from domain objects
+- Reconstruction uses the aggregate's \`reconstruct()\` factory method`,
+
+"context/domain-model/state-machine-rules.md": `# State Machine Rules
+
+> **Owner:** Architect. **Loaded:** Design, Build phases.
+
+---
+
+## Aggregate State Machine (MANDATORY)
+
+Every aggregate with a lifecycle MUST implement an explicit state machine.
+
+\`\`\`
+Payment.startProcessing()
+    if status ≠ PENDING →
+        throw InvalidStateException("Cannot start processing: current status is " + status)
+    status = PROCESSING
+
+Payment.complete()
+    if status ≠ PROCESSING →
+        throw InvalidStateException("Cannot complete: current status is " + status)
+    status = COMPLETED
+\`\`\`
+
+## Transition Table
+
+\`\`\`
+PENDING      → PROCESSING     (startProcessing)
+PROCESSING   → COMPLETED      (complete)
+PROCESSING   → FAILED         (fail)
+PENDING      → CANCELLED      (cancel)
+COMPLETED    → (terminal)
+CANCELLED    → (terminal)
+FAILED       → (terminal)
+\`\`\``,
+
+"context/domain-model/domain-service-rules.md": `# Domain Service Rules
+
+> **Owner:** Architect. **Loaded:** Design, Build phases.
+
+---
+
+## When to Use
+
+Use a Domain Service when behaviour spans multiple aggregates and cannot belong to one root.
+
+## Rules
+
+- **Stateless** — no instance fields
+- Return \`void\` or the modified aggregate
+- Domain Services do not inject framework beans, call repositories, or produce external side effects
+- Domain Services live in the domain layer, not the application layer
+
+## Anti-patterns
+
+| Avoid | Why |
+|-------|-----|
+| Domain Service calling a repository | Repositories are infrastructure |
+| Domain Service publishing events | Event publication is application concern |
+| Stateful Domain Service | Domain Services coordinate logic, not state |`,
+
+"context/solution-architecture/hexagonal.md": `# Hexagonal Architecture (Ports and Adapters)
+
+## Layer dependency rule
+
+\`\`\`
+Adapters → Ports → Application → Domain
+\`\`\`
+
+## Layer responsibilities
+
+| Layer | Contains | Should not contain |
+|-------|----------|------------------|
+| **Domain** | Aggregates, Value Objects, Domain Services, Domain Events, repository port interfaces | Framework annotations, infrastructure imports |
+| **Application** | Use cases, Command/Query handlers, output port interfaces, Helpers, DTOs | Database queries, HTTP calls, business logic |
+| **Infrastructure** | Driving adapters (controllers, listeners), Driven adapters (persistence, messaging) | Business logic |
+
+## Application Service Orchestration — Helper Pattern
+
+\`\`\`
+Controller / Listener
+  → CommandHandler     (maps DTO → domain types, no logic)
+  → Helper             (transaction-scoped — owns the use case transaction)
+      1. Fetch external entities via output ports
+      2. Call Domain Service with aggregate + external entities
+      3. Persist aggregate via repository port
+      4. [TRANSACTION COMMITS]
+      5. Create event via aggregate factory method (post-commit)
+      6. Return event
+\`\`\`
+
+## Module layout
+
+\`\`\`
+common/
+└── common-domain/           ← shared: BaseEntity, AggregateRoot, BaseId, DomainException
+
+service/
+├── {context}-domain/
+│   └── {context}-domain-core/        ← pure domain
+├── {context}-application-service/    ← Helpers, CommandHandlers, DTOs
+├── {context}-dataaccess/             ← persistence adapters
+├── {context}-messaging/              ← message producers/consumers
+├── {context}-application/            ← REST controllers
+└── {context}-architecture-tests/     ← architecture enforcement
+\`\`\`
+
+## Anti-patterns to avoid
+
+- Framework injection or persistence annotations in domain objects
+- Calling a repository directly from a controller
+- Transaction annotations in domain services
+- Shared database tables across services`,
+
+"context/solution-architecture/security.md": `# Security Architecture
+
+## Authentication and Authorisation
+
+- Services act as **Resource Servers** — validate JWT Bearer tokens; never issue tokens
+- Token validation: configure with identity provider's JWKS endpoint
+- Authorization belongs at the application layer (use case / application service)
+
+## Secrets management
+
+- Never hardcode secrets in code, config files, or environment templates
+- Reference secrets by location: resolved at runtime from a secrets vault
+- Secrets must be rotatable without code changes
+
+## Input validation
+
+- Validate at the controller boundary (schema validation) AND in the domain
+- Controller/DTO validation: syntactic (type, range, format)
+- Domain validation: semantic (business rules, invariants)
+
+## OWASP Top 10 compliance
+
+- Inject dependency vulnerability scanning into the CI pipeline
+- Build fails on any CVE above the configured severity threshold
+
+## TLS
+
+- All inter-service and client-facing communication over TLS
+- Mutual TLS (mTLS) for service-to-service in production`,
+
+"context/solution-architecture/testing-strategy.md": `# Testing Strategy
+
+> Project testing standards, pyramid targets, and coverage gates.
+
+---
+
+## Test Pyramid Targets
+
+| Level | Scope | Tool | Coverage Target |
+|-------|-------|------|----------------|
+| Unit | Domain + Application layer | JUnit 5 + Mockito | Line ≥ 95%, Branch ≥ 90% |
+| Mutation | Domain layer | PIT (pitest) | Mutation score ≥ 80% |
+| Integration | Infrastructure adapters | JUnit 5 + Testcontainers | All adapter tests pass |
+| Architecture | Layer boundary + package rules | ArchUnit | 100% — zero violations |
+| E2E | Full payment flow | JUnit 5 + Testcontainers + Mountebank | Happy-path + failure scenarios pass |
+
+## Architecture Test Rules
+
+- Domain layer imports no framework or infrastructure packages
+- Application layer imports no infrastructure packages
+- Infrastructure adapters implement domain-layer port interfaces
+- Domain events are immutable (no public setters)
+- Value objects are immutable and do not extend \`@Entity\`
+
+## Self-Review Checklist
+
+- [ ] Aggregate state transitions covered (happy path + invalid state)
+- [ ] All domain invariants have a failing test before the guard was added
+- [ ] Only Output Ports mocked at application-service boundary
+- [ ] Integration tests use real database container (no H2/in-memory substitutes)
+- [ ] No PII in logs
+- [ ] Correct DomainException subtype thrown`,
+
+"context/solution-architecture/event-driven.md": `# Event-Driven Architecture Patterns
+
+## Transactional Outbox (strongly recommended)
+
+\`\`\`sql
+CREATE TABLE outbox_events (
+  id             UUID PRIMARY KEY,
+  aggregate_id   UUID NOT NULL,
+  aggregate_type VARCHAR(100) NOT NULL,
+  event_type     VARCHAR(200) NOT NULL,
+  payload        JSON NOT NULL,
+  status         VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+  occurred_at    TIMESTAMP WITH TIME ZONE NOT NULL,
+  published_at   TIMESTAMP WITH TIME ZONE
+);
+\`\`\`
+
+### Why
+Without the Outbox, a DB commit succeeding and a broker publish failing produces a lost event. The Outbox makes event publishing atomic with the state change.
+
+## Saga pattern
+
+- **Choreography-based**: each service listens for events, takes action, publishes its own event
+- **Orchestration-based**: a Saga Orchestrator sends commands and receives replies
+
+## Idempotency
+
+All event consumers and API handlers should be designed for idempotency from the start. At-least-once delivery is the default semantic for most message brokers.
+
+## Message broker configuration
+
+- Topic naming: \`{domain}.{event-type}\` e.g. \`payment.payment-initiated\`
+- Partitioning key: aggregate ID (ensures ordering within an aggregate)
+- Dead Letter Topic: configure for all consumers`,
+
+"context/solution-architecture/logging-observability.md": `# Logging and Observability
+
+## The Three Signals
+
+| Signal | Answers | Audience |
+|--------|---------|----------|
+| **Log** | "What happened, and why did it fail?" | Engineers debugging |
+| **Trace** | "Where did time go?" | Engineers diagnosing latency |
+| **Metric** | "Is the system healthy right now?" | Engineers & SREs |
+
+## Required fields in every log entry
+
+\`\`\`json
+{
+  "timestamp": "ISO-8601",
+  "level": "INFO|WARN|ERROR",
+  "service": "payment-service",
+  "traceId": "from OpenTelemetry span context",
+  "correlationId": "from HTTP header X-Correlation-ID",
+  "message": "human-readable summary"
+}
+\`\`\`
+
+## Prohibited fields (NEVER log)
+
+- Card numbers, PANs, CVVs, expiry dates
+- Passwords, secrets, tokens, API keys
+- Full names, email addresses, phone numbers, national IDs
+
+## Proposed metrics
+
+| Metric | Type | What it measures |
+|--------|------|-----------------|
+| \`payment.initiated.count\` | Counter | Volume of new payment requests |
+| \`payment.capture.duration.seconds\` | Histogram | End-to-end capture latency |
+| \`payment.failure.count\` | Counter | Failure breakdown by cause |
+| \`payment.outbox.unprocessed.count\` | Gauge | Unpublished outbox events |`,
+
+"context/solution-architecture/nfr.md": `# Non-Functional Requirements
+
+---
+
+## Performance
+
+| Metric | Target |
+|--------|--------|
+| API response time (p95) | < 200ms |
+| Throughput | 1000 req/s sustained |
+| Payment initiation latency (p99) | < 500ms |
+
+## Availability & Resilience
+
+| Metric | Target |
+|--------|--------|
+| Uptime SLA | 99.9% |
+| RTO | < 15 minutes |
+| RPO | < 1 minute |
+
+## Code Quality
+
+| Metric | Target | Tool |
+|--------|--------|------|
+| Line coverage | >= 95% | JaCoCo + SonarQube |
+| Branch coverage | >= 90% | JaCoCo + SonarQube |
+| Mutation testing score | >= 80% | PIT (pitest) |
+| Vulnerability scan | No CVSS >= 7 | OWASP Dependency-Check |
+
+## Security
+
+| Requirement | Target |
+|-------------|--------|
+| Authentication coverage | 100% of public endpoints (except health probes) |
+| Secret exposure | Zero secrets in codebase |
+| PCI DSS alignment | No PAN stored; tokenised references only |`,
+
+"context/solution-architecture/api-contract.md": `# API Contract Conventions
+
+---
+
+## URL Convention
+
+| Element | Convention | Example |
+|---------|-----------|---------|
+| Base path | \`/api/v{major}\` | \`/api/v1\` |
+| Resource naming | Plural nouns, kebab-case | \`/api/v1/payments\` |
+| Resource identifier | UUID path parameter | \`/api/v1/payments/{paymentId}\` |
+| Actions (non-CRUD) | POST to verb sub-resource | \`POST /api/v1/payments/{id}/cancel\` |
+
+## HTTP Methods & Status Codes
+
+| Method | Success | Error (client) |
+|--------|---------|----------------|
+| POST (create) | 201 + Location header | 400 / 422 |
+| GET (single) | 200 | 404 |
+| GET (list) | 200 | 400 |
+| DELETE | 204 | 404 |
+
+## Error Response Format
+
+\`\`\`json
+{
+  "code": "PAY_001",
+  "message": "Payment amount must be positive",
+  "traceId": "abc-123",
+  "timestamp": "2026-03-17T10:00:00Z"
+}
+\`\`\``,
+
+"context/solution-architecture/resilience.md": `# Resilience Patterns
+
+---
+
+## External Dependencies
+
+| Dependency | Timeout | Retries | Circuit Breaker | Fallback |
+|-----------|---------|---------|----------------|----------|
+| Payment Gateway | 3s | 2 | Open after 5 failures in 10s | Return GATEWAY_UNAVAILABLE |
+| Fraud Service | 2s | 1 | Open after 3 failures in 10s | Allow payment (log risk bypass) |
+| Keycloak (JWKS) | 2s | 2 | Open after 5 failures in 30s | Use cached JWKS for 5 min |
+
+## Circuit Breaker Configuration
+
+| Parameter | Default |
+|-----------|---------|
+| Failure rate threshold | 50% |
+| Wait duration in open state | 10s |
+| Sliding window size | 10 calls |
+
+## Fallback Catalogue
+
+| Dependency | Circuit State | Fallback Action |
+|-----------|--------------|-----------------|
+| Payment Gateway | OPEN | Return \`GATEWAY_UNAVAILABLE\` → HTTP 503 |
+| Fraud Service | OPEN | Allow payment, log \`riskBypass=true\`, alert on-call |
+| Keycloak JWKS | OPEN | Serve cached JWKS for up to 5 minutes |`,
+
+"context/solution-architecture/error-handling.md": `# Error Handling Strategy
+
+---
+
+## Exception Hierarchy
+
+\`\`\`
+DomainException (abstract)
+├── ValidationException        → 422 Unprocessable Entity
+├── InvalidStateException      → 409 Conflict
+├── BusinessRuleViolation      → 422 Unprocessable Entity
+├── EntityNotFoundException    → 404 Not Found
+└── ConcurrencyException       → 409 Conflict
+
+InfrastructureException (abstract)
+├── GatewayTimeoutException    → 504 Gateway Timeout
+├── GatewayUnavailableException → 503 Service Unavailable
+└── IntegrationException       → 502 Bad Gateway
+\`\`\`
+
+## Rules
+
+- No swallowed exceptions — all failures logged with correlationId or propagated
+- Domain layer throws \`DomainException\` subtypes only — no HTTP concepts
+- Infrastructure adapter wraps external failures in \`InfrastructureException\` subtypes
+- Retry-eligible: \`GatewayTimeoutException\`, \`GatewayUnavailableException\``,
+
+"context/solution-architecture/operational-readiness.md": `# Operational Readiness
+
+## Application startup requirements
+
+1. All database migrations completed successfully
+2. Database connection pool healthy
+3. Message broker consumer group joined
+4. Identity provider JWKS endpoint reachable
+5. All required environment variables present
+
+## Graceful shutdown
+
+1. Stop accepting new HTTP requests
+2. Complete in-flight HTTP requests (up to configured timeout)
+3. Complete in-flight message consumer processing
+4. Flush Outbox publisher
+5. Close DB connection pool cleanly
+
+## Database migrations
+
+- Version migration files: \`V{version}__{description}.sql\`
+- Migrations must be backwards-compatible during rolling deploys
+- Test migrations in CI against a real database container
+
+## Configuration externalisation
+
+- All environment-specific config via environment variables
+- Never hardcode secrets in code, config files, or environment templates`,
+
+"context/solution-architecture/ci-cd.md": `# CI/CD Pipeline
+
+---
+
+## Pipeline Stages
+
+| Stage | Trigger | Tools | Gate |
+|-------|---------|-------|------|
+| Build | Push to feature branch | Maven, Java 21 | Compilation succeeds |
+| Unit Test | After build | JUnit 5, JaCoCo, PIT | Line >= 95%, Branch >= 90%, Mutation >= 80% |
+| Quality | After unit test | SonarQube, Checkstyle | Zero blockers/critical |
+| Security | After quality | OWASP, Snyk, Semgrep | No CVSS >= 7 |
+| Integration Test | After security | Testcontainers | All integration tests pass |
+| E2E Test | After integration | Mountebank, k6 | Happy-path + failure scenarios pass |
+| Container Build | After E2E | Docker, Cosign, SBOM | Image signed, SBOM generated |
+| Deploy to Staging | After container build | ArgoCD / Kubernetes | Health probes pass within 60s |
+| Deploy to Production | Manual approval | ArgoCD / Kubernetes | Canary passes, rollback on failure |
+
+## Deployment Strategy
+
+| Parameter | Value |
+|-----------|-------|
+| Strategy | Blue-green with canary |
+| Canary traffic | 5% for 10 minutes |
+| Rollback trigger | Error rate > 1% or p95 > 500ms |
+| Zero-downtime | Required |`,
+
+"context/solution-architecture/solid-principles.md": `# Design Principles — SOLID
+
+---
+
+## Adopted Principles
+
+| Principle | Project Interpretation | Enforcement |
+|-----------|----------------------|-------------|
+| SRP | Domain: business rules only. Application: orchestration only. Infrastructure: translation only. | ArchUnit layer tests |
+| OCP | New integrations = new adapter implementing existing port. No existing code modified. | Port interface contracts |
+| LSP | All port implementations honour the interface contract | Unit tests typed to interface |
+| ISP | Output ports are narrow. \`PaymentRepository\` has \`save()\` and \`findById()\` only. | Code review + ArchUnit |
+| DIP | Application layer depends on port interfaces. Infrastructure depends on application interfaces. | ArchUnit dependency tests |
+
+## Architecture Test Enforcement
+
+| Test | What It Checks |
+|------|---------------|
+| \`domainLayerHasNoFrameworkImports\` | No \`org.springframework\`, \`jakarta.persistence\` in domain-core |
+| \`applicationLayerHasNoInfrastructureImports\` | No \`dataaccess\`, \`messaging\` imports in application-service |
+| \`portImplementationsResideInInfrastructure\` | All port implementations live in adapter modules |`,
+"context/governance/context-asset-governance.md": `# Context Asset Governance
+
+> **Core Principle:** Context assets are code. They live in Git, they are versioned,
+> they are reviewed, and they are never edited directly in production.
+>
+> **Owner:** Architect + Engineering Lead
+> **Applies to:** All files under \`context/\` — vocabulary, domain model, solution architecture
+> **Enforcement:** Branch protection rules, required PR reviews, CI lint checks
+
+---
+
+## Why This Matters
+
+The context files loaded into every AI agent session directly determine the quality of every
+output the platform produces. A stale vocabulary file produces code with wrong naming. An
+outdated architecture doc produces code that violates current standards. An unreviewed change
+to the domain model can silently corrupt an entire engagement's output.
+
+Context assets are not documentation. They are the instruction set for the AI engine.
+Treat them with the same rigour as production code.
+
+---
+
+## Repository Structure
+
+\`\`\`
+context-assets/                    ← dedicated repo (or monorepo path)
+├── vocabulary/
+│   ├── technical-ontology.md      v1.4.0
+│   └── {context}-language.md      v2.1.0
+├── domain-model/
+│   ├── context-map.md             v1.2.0
+│   ├── aggregate-rules.md         v1.3.0
+│   └── ...
+├── solution-architecture/
+│   ├── hexagonal.md               v2.0.0
+│   ├── security.md                v1.5.0
+│   └── ...
+├── governance/
+│   └── context-asset-governance.md
+└── CHANGELOG.md                   ← all changes recorded
+\`\`\`
+
+---
+
+## Versioning
+
+Context assets follow **Semantic Versioning (SemVer)**:
+
+| Change type | Version bump | Example |
+|-------------|-------------|---------|
+| New term added, new pattern added | MINOR | 1.3.0 → 1.4.0 |
+| Existing term clarified, wording improved | PATCH | 1.4.0 → 1.4.1 |
+| Term renamed, pattern changed, breaking change | MAJOR | 1.4.1 → 2.0.0 |
+
+Every pipeline run records which version of each context file was loaded.
+This makes every AI output traceable to a specific context snapshot.
+
+---
+
+## Git Workflow
+
+### Branching strategy
+
+\`\`\`
+main                    ← protected, always production-ready context
+  └── feature/          ← new terms, patterns, domain additions
+  └── fix/              ← corrections, clarifications
+  └── release/          ← version bump + CHANGELOG update
+\`\`\`
+
+### Rules
+
+- \`main\` branch is **protected** — no direct commits
+- All changes via **Pull Request** — minimum 1 approver (Architect)
+- PR description must state: what changed, why, which engagements prompted the change
+- **CI checks** on every PR:
+  - Markdown lint (no broken tables, valid frontmatter)
+  - Vocabulary consistency check (no duplicate terms, no synonyms)
+  - Cross-reference check (terms referenced in architecture docs exist in vocabulary)
+- Merge requires **all CI checks green + architect approval**
+
+### Commit message convention
+
+\`\`\`
+type(scope): description
+
+feat(vocabulary): add SagaOrchestrator term to technical ontology
+fix(domain-model): clarify Payment aggregate factory method rules
+break(architecture): rename Helper pattern to ApplicationService
+\`\`\`
+
+---
+
+## Abstraction Deposit Workflow (Post-Engagement)
+
+When an engagement produces new patterns for the cross-institutional library:
+
+1. Engineer opens a **feature branch**: \`feature/deposit-{engagement-id}-{pattern-name}\`
+2. Adds abstracted pattern — **no client-identifiable data**
+3. Opens PR with:
+   - Pattern description
+   - Source engagement type (not client name)
+   - Applicability conditions
+   - Architect review checklist
+4. **Architect reviews**: validates abstraction is genuine (not a thinly veiled client fingerprint)
+5. Merge to \`main\` → pattern enters library
+6. Version bumped, CHANGELOG updated
+
+---
+
+## Pipeline Integration
+
+Every pipeline run:
+- Resolves context files by **version tag**, not branch HEAD
+- Records context versions in the release report (Step 12)
+- Flags if any context file is more than **30 days** without a review touch
+- Blocks progression if context files fail CI lint checks
+
+### Context version pinning
+
+\`\`\`yaml
+# .context-versions.yml — committed to project repo
+context:
+  vocabulary/technical-ontology: v1.4.0
+  vocabulary/payment-language: v2.1.0
+  domain-model/aggregate-rules: v1.3.0
+  solution-architecture/hexagonal: v2.0.0
+  # ... all context files versioned explicitly
+\`\`\`
+
+This file is updated via PR when context assets are upgraded.
+Downgrade requires architect approval with documented justification.
+
+---
+
+## Governance Roles
+
+| Role | Responsibility |
+|------|---------------|
+| **Architect** | Approves all PRs to context assets. Owns versioning decisions. |
+| **Domain Expert / BA** | Authors vocabulary changes. Raises PRs for domain language updates. |
+| **Engineering Lead** | Enforces CI checks. Reviews abstraction deposits for quality. |
+| **Delivery Lead** | Monitors context staleness. Triggers review cycles between engagements. |
+
+---
+
+## Anti-patterns
+
+| Never do this | Why |
+|--------------|-----|
+| Edit context files directly on \`main\` | Bypasses review — silent degradation |
+| Update context mid-engagement without a PR | Changes AI behaviour mid-delivery unpredictably |
+| Copy context files between projects manually | Creates divergence — use versioned references |
+| Commit client data into abstraction deposit | Violates the abstraction principle — legal and ethical risk |
+| Skip version bump after a change | Breaks pipeline traceability — outputs can't be attributed to a context state |
+\``,
+};
+
+function renderMarkdown(md){
+  let h = md;
+  h = h.replace(/```[\w]*\n([\s\S]*?)```/g, (_,c)=>'<pre><code>'+escHtml(c.trim())+'</code></pre>');
+  h = h.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  h = h.replace(/^### (.+)$/gm,'<h3>$1</h3>');
+  h = h.replace(/^## (.+)$/gm,'<h2>$1</h2>');
+  h = h.replace(/^# (.+)$/gm,'<h1>$1</h1>');
+  h = h.replace(/^> (.+)$/gm,'<blockquote>$1</blockquote>');
+  h = h.replace(/<\/blockquote>\n<blockquote>/g,'<br/>');
+  h = h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  h = h.replace(/\*(.+?)\*/g,'<em>$1</em>');
+  h = h.replace(/^---+$/gm,'<hr/>');
+  h = h.replace(/^\|(.+)\|$/gm, line=>{
+    if(/^[\|\s\-:]+$/.test(line)) return '<!--sep-->';
+    const cells = line.split('|').filter(c=>c.trim()!='').map(c=>c.trim());
+    return '<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';
+  });
+  h = h.replace(/((?:<tr>[\s\S]*?<\/tr>\n?)+)/g, block=>{
+    let out = block.replace(/<!--sep-->\n?/g,'');
+    out = out.replace(/<tr>(.*?)<\/tr>/,(m,inner)=>'<tr>'+inner.replace(/<td>/g,'<th>').replace(/<\/td>/g,'</th>')+'</tr>');
+    return '<table>'+out+'</table>';
+  });
+  h = h.replace(/^[-*] (.+)$/gm,'<li>$1</li>');
+  h = h.replace(/(<li[\s\S]*?<\/li>\n?)+/g, m=>'<ul>'+m+'</ul>');
+  h = h.replace(/^\d+\. (.+)$/gm,'<li>$1</li>');
+  h = h.replace(/\n{2,}/g,'\n<br/>\n');
+  return h;
+}
+
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function toggleFile(pillEl, fileKey){
+  const body = pillEl.closest('.panel-body');
+  const existing = body.querySelector('.file-viewer[data-file="' + fileKey + '"]');
+  if(existing){ existing.classList.toggle('collapsed'); return; }
+  const content = FILE_CONTENT[fileKey];
+  if(!content){ return; }
+  const shortName = fileKey.split('/').pop();
+  const viewer = document.createElement('div');
+  viewer.className = 'file-viewer';
+  viewer.setAttribute('data-file', fileKey);
+  viewer.innerHTML =
+    '<div class="fv-header" onclick="this.parentElement.classList.toggle(\'collapsed\')" style="user-select:none">' +
+      '<span class="fv-icon">📄</span>' +
+      '<span class="fv-name">' + shortName + '</span>' +
+      '<span class="fv-toggle" style="margin-left:auto;font-size:.75rem;color:var(--muted);display:inline-block">▾</span>' +
+      '<span class="fv-close" onclick="event.stopPropagation();this.closest(\'.file-viewer\').remove()" title="Close" style="margin-left:8px">✕</span>' +
+    '</div>' +
+    '<div class="fv-content">' + renderMarkdown(content) + '</div>';
+  const section = pillEl.closest('.pills');
+  section.parentElement.insertBefore(viewer, section.nextSibling);
+}
+
+const STEPS = {
+'0a':{icon:'🔌',title:'Pre-Onboarding',color:'#059669',sections:[
+  {h:'🎯 What Gets Done',pills:[{t:'Repo + CI/CD access provisioned',c:'output'},{t:'GitHub Copilot license enabled',c:'output'},{t:'VS Code latest + extensions installed',c:'output'},{t:'Sandbox / Codespaces environment validated',c:'output'}]},
+  {h:'👤 Human Gate — Platform / IT',pills:[{t:'👤 DevOps provisions GitHub org access',c:'human'},{t:'👤 Copilot seat confirmed',c:'human'},{t:'👤 Developer opens project in Codespace and runs tests',c:'human'}]},
+  {h:'🔧 Tools',pills:[{t:'GitHub',c:'tool'},{t:'GitHub Copilot',c:'tool'},{t:'VS Code',c:'tool'},{t:'GitHub Codespaces',c:'tool'}]},
+  {h:'✅ Gate Criteria',pills:[{t:'Clone + Codespace opens successfully',c:'gate'},{t:'Tests run green in Codespace',c:'gate'},{t:'Copilot suggestions working',c:'gate'}]}
+]},
+'0b':{icon:'✅',title:'Onboarding',color:'#059669',sections:[
+  {h:'🎯 What Gets Done',pills:[{t:'Context principles reviewed',c:'output'},{t:'Integrations KB reviewed',c:'output'},{t:'Guardrails agreed: 95%/90%/80%/CVSS-7',c:'output'},{t:'Release train defined',c:'output'}]},
+  {h:'👤 Human Gate — Architect + PM',pills:[{t:'👤 Architecture brief walkthrough done',c:'human'},{t:'👤 DDD + hexagonal patterns understood',c:'human'},{t:'👤 Release train dates agreed',c:'human'}]},
+  {h:'✅ Gate Criteria',pills:[{t:'Team aligned on DDD + hexagonal',c:'gate'},{t:'Quality gates accepted by all stakeholders',c:'gate'},{t:'First sprint planned',c:'gate'}]}
+]},
+'0c':{icon:'🏭',title:'Context Extraction & Structuring',color:'#b8943f',sections:[
+  {h:'🎯 What This Stage Does',pills:[{t:'Captures institutional knowledge before pipeline begins',c:'pattern'},{t:'Converts tacit knowledge into AI-consumable context',c:'pattern'},{t:'First contribution to the cross-institutional pattern library',c:'feedback'}]},
+  {h:'📥 Sources Extracted',pills:[{t:'Legacy system codebases (COBOL, CICS, JCL)',c:'output'},{t:'Architecture documentation and ADRs',c:'output'},{t:'SME interviews and domain expert sessions',c:'output'},{t:'Existing runbooks, wikis, process docs',c:'output'},{t:'Production logs and observability data',c:'output'}]},
+  {h:'🔄 Processing',pills:[{t:'Semantic resolution — entity deduplication',c:'pattern'},{t:'Ontology construction per bounded context',c:'pattern'},{t:'Domain language extraction and validation',c:'pattern'},{t:'Cross-reference with pattern library',c:'pattern'}]},
+  {h:'👤 Human Gate — SME + Architect',pills:[{t:'👤 Senior SME validates extracted domain language',c:'human'},{t:'👤 Architect validates ontology and context map',c:'human'},{t:'👤 Exceptional people encode their expertise here — present in every future engagement',c:'human'}]},
+  {h:'📤 Outputs — committed to Git, versioned, governed',pills:[{t:'context/vocabulary/ — technical + domain language',c:'output'},{t:'context/domain-model/ — bounded contexts, aggregates',c:'output'},{t:'context/solution-architecture/ — patterns and NFRs',c:'output'},{t:'Abstracted patterns deposited to cross-institutional library',c:'feedback'}]},
+  {h:'✅ Gate Criteria',pills:[{t:'Domain language validated by domain experts',c:'gate'},{t:'Context files load cleanly into pipeline',c:'gate'},{t:'Pattern library updated with abstracted intelligence',c:'gate'}]}
+]},
+1:{icon:'📋',title:'Requirements',color:'#4f46e5',sections:[
+  {h:'📥 Inputs',pills:[{t:'👤 Product Owner writes user stories',c:'human'},{t:'👤 BA defines acceptance criteria + NFRs',c:'human'}]},
+  {h:'📂 Context — Vocabulary (always loaded)',pills:[
+    {t:'context/vocabulary/technical-ontology.md',c:'vocab',f:'context/vocabulary/technical-ontology.md'},
+    {t:'context/vocabulary/payment-language.md',c:'vocab',f:'context/vocabulary/payment-language.md'}
+  ]},
+  {h:'🏭 Pattern Library Consulted',pills:[{t:'Prior requirement patterns for similar domains',c:'pattern'},{t:'Known failure modes in similar user stories',c:'pattern'},{t:'Regulatory requirement patterns for FS',c:'pattern'}]},
+  {h:'📤 Outputs',pills:[{t:'Structured requirements schema',c:'output'},{t:'Acceptance criteria + NFR constraints',c:'output'}]},
+  {h:'🔧 Tools',pills:[{t:'Jira API',c:'tool'},{t:'Webhooks',c:'tool'},{t:'Schema Parser',c:'tool'}]}
+]},
+2:{icon:'🔄',title:'Human-Agentic Clarification Loop',color:'#4f46e5',sections:[
+  {h:'🏭 Pattern Library Consulted at this Step',pills:[{t:'Cross-institutional domain heuristics',c:'pattern'},{t:'Prior clarification patterns for similar contexts',c:'pattern'},{t:'Known ambiguity patterns in FS requirements',c:'pattern'}]},
+  {h:'📂 Client Context Loaded',pills:[{t:'context/vocabulary/technical-ontology.md',c:'vocab',f:'context/vocabulary/technical-ontology.md'},{t:'context/vocabulary/payment-language.md',c:'vocab',f:'context/vocabulary/payment-language.md'},{t:'context/domain-model/context-map.md',c:'domain',f:'context/domain-model/context-map.md'},{t:'context/domain-model/aggregate-rules.md',c:'domain',f:'context/domain-model/aggregate-rules.md'},{t:'context/solution-architecture/nfr.md',c:'arch',f:'context/solution-architecture/nfr.md'}]},
+  {h:'👤 Human Roles — Platform-Encoded Expertise',pills:[{t:'👤 BA / PO — validates domain language against extracted context',c:'human'},{t:'👤 Developer — drives clarification questions',c:'human'},{t:'🤖 AI Agent — generates spec + plan using pattern library + client context',c:'skill'}]},
+  {h:'📤 Outputs',pills:[{t:'plan.md — implementation plan',c:'output'},{t:'Task list with [AR]/[VO]/[DE] annotations',c:'output'},{t:'✅ Validated Spec',c:'output'}]}
+]},
+3:{icon:'🏗️',title:'Plan Review & Adversarial Validation',color:'#7c3aed',sections:[
+  {h:'🎯 What This Step Does',pills:[{t:'Blue team LLM generates implementation plan from validated spec',c:'pattern'},{t:'Red team LLM independently challenges the plan',c:'pattern'},{t:'Validated against encoded architecture context — no human required',c:'pattern'},{t:'Confidence score gates progression to code generation',c:'pattern'}]},
+  {h:'🔵 Blue Team — Plan Generation',pills:[{t:'Produces implementation plan grounded in client context',c:'output'},{t:'Applies pattern library — architecture + domain rules',c:'output'},{t:'Generates task breakdown with DDD annotations',c:'output'}]},
+  {h:'🔴 Red Team — Challenge',pills:[{t:'Independently analyses the same spec',c:'output'},{t:'Validates plan against hexagonal architecture rules',c:'output'},{t:'Checks domain model consistency and vocabulary alignment',c:'output'},{t:'Flags regulatory blind spots and missing patterns',c:'output'}]},
+  {h:'📊 Confidence Scoring & Escalation',pills:[{t:'High (>85%) → auto-proceed to code generation',c:'gate'},{t:'Medium (65–85%) → plan flagged for optional review',c:'gate'},{t:'Low (<65%) → human escalation triggered',c:'gate'}]},
+  {h:'📂 Architecture Context',pills:[{t:'context/solution-architecture/hexagonal.md',c:'arch',f:'context/solution-architecture/hexagonal.md'},{t:'context/solution-architecture/security.md',c:'arch',f:'context/solution-architecture/security.md'},{t:'context/solution-architecture/api-contract.md',c:'arch',f:'context/solution-architecture/api-contract.md'},{t:'context/solution-architecture/nfr.md',c:'arch',f:'context/solution-architecture/nfr.md'},{t:'context/domain-model/context-map.md',c:'domain',f:'context/domain-model/context-map.md'}]},
+  {h:'✅ Gate Criteria',pills:[{t:'Confidence score above threshold — or human escalation',c:'gate'},{t:'No business logic in adapters',c:'gate'},{t:'All integrations have mock strategy',c:'gate'},{t:'Pattern library patterns applied',c:'gate'},{t:'Context file changes → PR raised before code gen proceeds',c:'gate'}]}
+]},
+
+4:{icon:'💻',title:'Agentic Code Generation',color:'#2563eb',sections:[
+  {h:'🏭 Pattern Library — Consulted at Code Gen',pills:[{t:'Implementation patterns from prior engagements',c:'pattern'},{t:'Anti-patterns known to fail in FS contexts',c:'pattern'},{t:'Regulatory code patterns (SR 11-7, DORA, PCI)',c:'pattern'}]},
+  {h:'📂 Full Context Loaded — click to view',pills:[
+    {t:'context/vocabulary/technical-ontology.md',c:'vocab',f:'context/vocabulary/technical-ontology.md'},
+    {t:'context/vocabulary/payment-language.md',c:'vocab',f:'context/vocabulary/payment-language.md'},
+    {t:'context/domain-model/aggregate-rules.md',c:'domain',f:'context/domain-model/aggregate-rules.md'},
+    {t:'context/domain-model/context-map.md',c:'domain',f:'context/domain-model/context-map.md'},
+    {t:'context/domain-model/event-rules.md',c:'domain',f:'context/domain-model/event-rules.md'},
+    {t:'context/domain-model/value-object-rules.md',c:'domain',f:'context/domain-model/value-object-rules.md'},
+    {t:'context/domain-model/repository-rules.md',c:'domain',f:'context/domain-model/repository-rules.md'},
+    {t:'context/domain-model/state-machine-rules.md',c:'domain',f:'context/domain-model/state-machine-rules.md'},
+    {t:'context/domain-model/domain-service-rules.md',c:'domain',f:'context/domain-model/domain-service-rules.md'},
+    {t:'context/solution-architecture/hexagonal.md',c:'arch',f:'context/solution-architecture/hexagonal.md'},
+    {t:'context/solution-architecture/solid-principles.md',c:'arch',f:'context/solution-architecture/solid-principles.md'},
+    {t:'context/solution-architecture/security.md',c:'arch',f:'context/solution-architecture/security.md'},
+    {t:'context/solution-architecture/api-contract.md',c:'arch',f:'context/solution-architecture/api-contract.md'},
+    {t:'context/solution-architecture/error-handling.md',c:'arch',f:'context/solution-architecture/error-handling.md'},
+    {t:'context/solution-architecture/resilience.md',c:'arch',f:'context/solution-architecture/resilience.md'},
+    {t:'context/solution-architecture/testing-strategy.md',c:'arch',f:'context/solution-architecture/testing-strategy.md'},
+    {t:'context/solution-architecture/event-driven.md',c:'arch',f:'context/solution-architecture/event-driven.md'},
+    {t:'context/solution-architecture/logging-observability.md',c:'arch',f:'context/solution-architecture/logging-observability.md'},
+    {t:'context/solution-architecture/operational-readiness.md',c:'arch',f:'context/solution-architecture/operational-readiness.md'}
+  ]},
+  {h:'🧩 Skills Fired',pills:[{t:'test-driven-development',c:'skill'},{t:'integration-loader',c:'skill'},{t:'dry-yagni-principles',c:'skill'}]},
+  {h:'📤 Outputs',pills:[{t:'Source code (hexagonal layers)',c:'output'},{t:'TDD test pairs: RED→GREEN→REFACTOR',c:'output'},{t:'Domain events via outbox pattern',c:'output'}]}
+]},
+5:{icon:'🧪',title:'Automated Unit Testing',color:'#2563eb',sections:[
+  {h:'📂 Context — click to view',pills:[
+    {t:'context/solution-architecture/testing-strategy.md',c:'arch',f:'context/solution-architecture/testing-strategy.md'},
+    {t:'context/domain-model/aggregate-rules.md',c:'domain',f:'context/domain-model/aggregate-rules.md'},
+    {t:'context/domain-model/value-object-rules.md',c:'domain',f:'context/domain-model/value-object-rules.md'}
+  ]},
+  {h:'✅ Quality Gates',pills:[{t:'Line coverage ≥ 95%',c:'gate'},{t:'Branch coverage ≥ 90%',c:'gate'},{t:'Mutation score ≥ 80%',c:'gate'},{t:'ArchUnit: zero violations',c:'gate'}]},
+  {h:'📤 Outputs',pills:[{t:'JaCoCo coverage report',c:'output'},{t:'PIT mutation report',c:'output'},{t:'ArchUnit architecture test results',c:'output'}]}
+]},
+6:{icon:'🔗',title:'AI Integration Test Generation',color:'#0d9488',sections:[
+  {h:'📂 Context — click to view',pills:[
+    {t:'context/solution-architecture/testing-strategy.md',c:'arch',f:'context/solution-architecture/testing-strategy.md'},
+    {t:'context/solution-architecture/event-driven.md',c:'arch',f:'context/solution-architecture/event-driven.md'},
+    {t:'context/solution-architecture/api-contract.md',c:'arch',f:'context/solution-architecture/api-contract.md'},
+    {t:'context/solution-architecture/resilience.md',c:'arch',f:'context/solution-architecture/resilience.md'}
+  ]},
+  {h:'📤 Outputs',pills:[{t:'Contract tests (Spring Cloud Contract)',c:'output'},{t:'E2E flow specs',c:'output'},{t:'Testcontainers integration suite',c:'output'}]}
+]},
+7:{icon:'🎭',title:'AI Mock Response Creator',color:'#0d9488',sections:[
+  {h:'📂 Context — click to view',pills:[
+    {t:'context/solution-architecture/testing-strategy.md',c:'arch',f:'context/solution-architecture/testing-strategy.md'},
+    {t:'context/solution-architecture/event-driven.md',c:'arch',f:'context/solution-architecture/event-driven.md'},
+    {t:'context/solution-architecture/resilience.md',c:'arch',f:'context/solution-architecture/resilience.md'}
+  ]},
+  {h:'📤 Outputs',pills:[{t:'Mountebank imposters',c:'output'},{t:'WireMock stubs',c:'output'},{t:'Failure scenarios: 4xx/5xx/timeout',c:'output'}]}
+]},
+8:{icon:'🛡️',title:'Multi-Tool Code Scanning',color:'#dc2626',sections:[
+  {h:'📂 Context — click to view',pills:[
+    {t:'context/solution-architecture/security.md',c:'arch',f:'context/solution-architecture/security.md'},
+    {t:'context/solution-architecture/nfr.md',c:'arch',f:'context/solution-architecture/nfr.md'}
+  ]},
+  {h:'🔧 Scanners (parallel)',pills:[{t:'SonarQube',c:'tool'},{t:'OWASP Dependency-Check',c:'tool'},{t:'Checkstyle/PMD',c:'tool'},{t:'Snyk',c:'tool'},{t:'Semgrep SAST',c:'tool'}]},
+  {h:'✅ Gates',pills:[{t:'No CVSS ≥ 7 vulnerability',c:'gate'},{t:'Zero SonarQube blockers/critical',c:'gate'}]}
+]},
+9:{icon:'🔧',title:'AI Auto-Fix Engine',color:'#dc2626',sections:[
+  {h:'📂 Context — click to view',pills:[
+    {t:'context/solution-architecture/security.md',c:'arch',f:'context/solution-architecture/security.md'},
+    {t:'context/solution-architecture/error-handling.md',c:'arch',f:'context/solution-architecture/error-handling.md'}
+  ]},
+  {h:'Process',pills:[{t:'Parse + categorise vulnerabilities',c:'tool'},{t:'Apply automated patches',c:'tool'},{t:'Re-scan to verify',c:'tool'},{t:'👤 Escalate complex flaws to human',c:'human'}]}
+]},
+10:{icon:'🐳',title:'Codespace Verification',color:'#d97706',sections:[
+  {h:'📂 Context — click to view',pills:[
+    {t:'context/solution-architecture/operational-readiness.md',c:'arch',f:'context/solution-architecture/operational-readiness.md'},
+    {t:'context/solution-architecture/logging-observability.md',c:'arch',f:'context/solution-architecture/logging-observability.md'},
+    {t:'context/solution-architecture/testing-strategy.md',c:'arch',f:'context/solution-architecture/testing-strategy.md'},
+    {t:'context/solution-architecture/resilience.md',c:'arch',f:'context/solution-architecture/resilience.md'}
+  ]},
+  {h:'✅ Verification Gates',pills:[{t:'App starts + readiness probe passes',c:'gate'},{t:'E2E tests pass with real containers',c:'gate'},{t:'Structured logs: correlationId, no PII',c:'gate'},{t:'p95 response within SLA',c:'gate'}]}
+]},
+11:{icon:'🔀',title:'PR Generation & Human Review',color:'#7c3aed',sections:[
+  {h:'📂 Context — click to view',pills:[
+    {t:'context/solution-architecture/ci-cd.md',c:'arch',f:'context/solution-architecture/ci-cd.md'},
+    {t:'context/solution-architecture/operational-readiness.md',c:'arch',f:'context/solution-architecture/operational-readiness.md'}
+  ]},
+  {h:'🤖 Agentic — PR auto-generated',pills:[{t:'Spec, plan, task links attached',c:'output'},{t:'Coverage + scan summaries in PR body',c:'output'},{t:'Architecture test results attached',c:'output'}]},
+  {h:'👤 Human Gate',pills:[{t:'👤 Code reviewer inspects business logic',c:'human'},{t:'👤 Architect verifies hexagonal compliance',c:'human'},{t:'👤 Self-review checklist completed',c:'human'}]}
+]},
+12:{icon:'📊',title:'Reporting, Traceability & Abstraction Deposit',color:'#059669',sections:[
+  {h:'📂 Context — click to view',pills:[
+    {t:'context/solution-architecture/logging-observability.md',c:'arch',f:'context/solution-architecture/logging-observability.md'},
+    {t:'context/solution-architecture/operational-readiness.md',c:'arch',f:'context/solution-architecture/operational-readiness.md'},
+    {t:'context/solution-architecture/nfr.md',c:'arch',f:'context/solution-architecture/nfr.md'},
+    {t:'context/solution-architecture/ci-cd.md',c:'arch',f:'context/solution-architecture/ci-cd.md'}
+  ]},
+  {h:'♻️ Abstraction Deposit — The Compounding Mechanism',pills:[{t:'Patterns distilled from this engagement',c:'feedback'},{t:'Abstractions verified — no client data included',c:'feedback'},{t:'Deposited to pattern library via PR + Architect review',c:'feedback'},{t:'Every engagement makes the next one smarter',c:'feedback'}]},
+  {h:'📊 Data Aggregated From All Stages',pills:[{t:'📋 Requirements',c:'output'},{t:'⚔️ Adversarial validation scores',c:'output'},{t:'💻 Code + Tests',c:'output'},{t:'🛡️ Security Scans',c:'output'},{t:'🐳 Verification',c:'output'},{t:'🔀 PR + Merge',c:'output'}]},
+  {h:'📤 Deliverables',pills:[{t:'Release report: Jira→Spec→Plan→Code→Container trace',c:'output'},{t:'Coverage + mutation summary',c:'output'},{t:'Security scan + remediation trail',c:'output'},{t:'Confidence score history (adversarial validation)',c:'output'},{t:'Compliance evidence for auditors',c:'output'}]}
+]},
+'gov':{icon:'⚙️',title:'Context Asset Governance',color:'#059669',sections:[
+  {h:'🎯 Core Principle',pills:[
+    {t:'Context assets are code — not documentation',c:'pattern'},
+    {t:'Never edited directly in production',c:'gate'},
+    {t:'Every change via Pull Request + Architect approval',c:'human'},
+    {t:'Pipeline pins context versions — full traceability',c:'feedback'}
+  ]},
+  {h:'📂 Governance Document — click to view',pills:[
+    {t:'context/governance/context-asset-governance.md',c:'arch',f:'context/governance/context-asset-governance.md'}
+  ]},
+  {h:'🔀 Git Workflow',pills:[
+    {t:'main branch protected — no direct commits',c:'gate'},
+    {t:'feature/ fix/ release/ branch strategy',c:'output'},
+    {t:'CI: markdown lint + vocabulary consistency check',c:'tool'},
+    {t:'SemVer: MAJOR for breaking, MINOR for additions, PATCH for fixes',c:'output'}
+  ]},
+  {h:'♻️ Abstraction Deposit via PR',pills:[
+    {t:'New pattern → feature branch → PR → Architect review',c:'feedback'},
+    {t:'No client-identifiable data — validated at PR review',c:'gate'},
+    {t:'Merge to main → version bump → CHANGELOG updated',c:'feedback'}
+  ]},
+  {h:'🔗 Touched at These Pipeline Stages',pills:[
+    {t:'Stage 0C — context assets created and committed',c:'pattern'},
+    {t:'Step 3 — architecture gate may trigger context PR',c:'pattern'},
+    {t:'Step 12 — abstraction deposit committed via PR',c:'pattern'}
+  ]},
+  {h:'👤 Governance Roles',pills:[
+    {t:'👤 Architect — approves all context PRs',c:'human'},
+    {t:'👤 BA / Domain Expert — authors vocabulary changes',c:'human'},
+    {t:'👤 Engineering Lead — enforces CI, reviews deposits',c:'human'}
+  ]}
+]},
+};
+
+const panel=document.getElementById('detailPanel');
+const panelBody=document.getElementById('panelBody');
+let activeNode=null;
+
+function showStep(stepNum,el){
+  if(activeNode)activeNode.classList.remove('active');
+  activeNode=el;
+  if(el)el.classList.add('active');
+  const data=STEPS[stepNum];
+  if(!data)return;
+  document.getElementById('panelIcon').textContent=data.icon;
+  document.getElementById('panelTitle').textContent=data.title;
+  const badge=document.getElementById('panelStep');
+  badge.textContent='Step '+stepNum;
+  badge.style.background=data.color;
+  let html='';
+  for(const sec of data.sections){
+    html+='<h4>'+sec.h+'</h4><div class="pills">';
+    for(const p of sec.pills){
+      if(p.f){
+        html+='<span class="pill file '+p.c+'" onclick="toggleFile(this,\''+p.f+'\')" title="Click to expand">'+p.t+'</span>';
+      } else {
+        html+='<span class="pill '+p.c+'">'+p.t+'</span>';
+      }
+    }
+    html+='</div>';
+  }
+  panelBody.innerHTML=html;
+  panel.classList.add('open');
+  document.body.classList.add('panel-open');
+}
+
+function closePanel(){
+  panel.classList.remove('open');
+  document.body.classList.remove('panel-open');
+  if(activeNode){activeNode.classList.remove('active');activeNode=null;}
+}
+
+function fitCanvas(){
+  const c=document.getElementById('canvas');
+  const w=window.innerWidth;
+  if(w<1600){c.style.transform='scale('+(w/1620)+')';c.style.transformOrigin='top left';c.style.width='1600px';}
+  else{c.style.transform='none';c.style.width='100%';}
+}
+window.addEventListener('resize',fitCanvas);
+fitCanvas();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.node')&&!e.target.closest('.detail-panel')&&!e.target.closest('.ob-stage'))closePanel();
+});
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     ANCHOR SECTION — Spec Driven Development
+═══════════════════════════════════════════════════════════════════ -->
+<div style="background:linear-gradient(135deg,#0f172a,#1a2235);border-top:2px solid rgba(184,148,63,.4);padding:32px 40px;">
+  <div style="max-width:1500px;margin:0 auto;">
+
+    <div style="display:flex;align-items:flex-start;gap:48px;flex-wrap:wrap;">
+
+      <!-- Left — statement -->
+      <div style="flex:1;min-width:320px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.2em;color:#b8943f;text-transform:uppercase;margin-bottom:10px;">Foundational Approach</div>
+        <div style="font-size:1.25rem;font-weight:700;color:#f1f5f9;line-height:1.4;margin-bottom:12px;">
+          The SDD Factory is anchored on a <span style="color:#b8943f;font-style:italic;">Spec Driven Development</span> approach
+        </div>
+        <div style="font-size:.875rem;color:#94a3b8;line-height:1.7;max-width:560px;">
+          Every delivery phase — from requirement clarification through to production verification — is governed by machine-readable specifications that encode enterprise context, domain knowledge and architectural rules. Specifications are not documentation. They are the executable intelligence the platform reasons over.
+        </div>
+      </div>
+
+      <!-- Right — library pills -->
+      <div style="flex:1;min-width:280px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.2em;color:#94a3b8;text-transform:uppercase;margin-bottom:14px;">Combining multiple specification libraries</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;">
+
+          <div style="background:rgba(79,70,229,.12);border:1px solid rgba(79,70,229,.35);border-radius:10px;padding:10px 16px;">
+            <div style="font-size:.75rem;font-weight:800;color:#a5b4fc;letter-spacing:.05em;margin-bottom:3px;">SpecKit</div>
+            <div style="font-size:.68rem;color:#64748b;line-height:1.4;">Requirement · Clarification<br/>Plan · Implement</div>
+          </div>
+
+          <div style="background:rgba(5,150,105,.1);border:1px solid rgba(5,150,105,.3);border-radius:10px;padding:10px 16px;">
+            <div style="font-size:.75rem;font-weight:800;color:#6ee7b7;letter-spacing:.05em;margin-bottom:3px;">BMAD</div>
+            <div style="font-size:.68rem;color:#64748b;line-height:1.4;">Business · Method<br/>Agile · Development</div>
+          </div>
+
+          <div style="background:rgba(184,148,63,.08);border:1px solid rgba(184,148,63,.3);border-radius:10px;padding:10px 16px;">
+            <div style="font-size:.75rem;font-weight:800;color:#e8d08a;letter-spacing:.05em;margin-bottom:3px;">Pattern Library</div>
+            <div style="font-size:.68rem;color:#64748b;line-height:1.4;">Cross-institutional<br/>abstracted patterns</div>
+          </div>
+
+          <div style="background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.3);border-radius:10px;padding:10px 16px;">
+            <div style="font-size:.75rem;font-weight:800;color:#c4b5fd;letter-spacing:.05em;margin-bottom:3px;">Domain Context</div>
+            <div style="font-size:.68rem;color:#64748b;line-height:1.4;">Vocabulary · Ontology<br/>DDD · Architecture</div>
+          </div>
+
+        </div>
+
+        <div style="font-size:.72rem;color:#475569;line-height:1.6;border-left:2px solid rgba(184,148,63,.4);padding-left:12px;font-style:italic;">
+          Specifications are the interface between human expertise and AI reasoning.<br/>
+          The platform delivers context at the latency that creates value.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

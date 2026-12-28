@@ -1,0 +1,228 @@
+
+Transcript. Use arrow keys to navigate between transcript entries.
+
+
+Search
+
+AI-generated content may be incorrect
+
+Ramisetty, Pratap started transcription
+
+Thanikachalam, Senthilnathan
+0 minutes 4 seconds0:04
+Thanikachalam, Senthilnathan 0 minutes 4 seconds
+Within my tenure, I work in many years as a tech lead and app dev and solution architect with many banking and insurance clients, right? Last several years, I part of the AMS attachment and working predominantly as lead as application lead.
+Thanikachalam, Senthilnathan 0 minutes 22 seconds
+and solving the many of the problems through automated way. I'm very excited about it to work as the app lead in our OSN engagement.
+
+Pandey, Kamlesh R
+0 minutes 33 seconds0:33
+Pandey, Kamlesh R 0 minutes 33 seconds
+Okay, good. So, and then you say invite, I'll invite Pratap or who wants to be invited, but keep a note of adding something about CODS. This project has 75% SaaS and CODS products. So just bring that flavour also. And see, I'm worried about whether it is Java or not. Hence, I was thinking of.
+
+Thanikachalam, Senthilnathan
+0 minutes 38 seconds0:38
+Thanikachalam, Senthilnathan 0 minutes 38 seconds
+Yeah, OK.
+Thanikachalam, Senthilnathan 0 minutes 44 seconds
+Yeah, yeah, yeah, sure.
+Thanikachalam, Senthilnathan 0 minutes 52 seconds
+Yeah.
+
+Pandey, Kamlesh R
+0 minutes 56 seconds0:56
+Pandey, Kamlesh R 0 minutes 56 seconds
+You can say.NET and Java, whether you know.NET doesn't matter because I don't know and that was the reason of saying, you know, custom software development as well as supporting COTS products or making configuration changes to the COTS products. So yeah.
+
+Thanikachalam, Senthilnathan
+1 minute 1 second1:01
+Thanikachalam, Senthilnathan 1 minute 1 second
+Okay.
+Thanikachalam, Senthilnathan 1 minute 12 seconds
+Shut the letter.
+
+Samuel, Manjula
+1 minute 14 seconds1:14
+Samuel, Manjula 1 minute 14 seconds
+They've not given any ticket information, anything, right? Because we are insisting that it's the MS, it's only applications, right? They've only given the applications information to us.
+
+Thanikachalam, Senthilnathan
+8 minutes 44 seconds8:44
+Thanikachalam, Senthilnathan 8 minutes 44 seconds
+M.
+
+Pandey, Kamlesh R
+8 minutes 48 seconds8:48
+Pandey, Kamlesh R 8 minutes 48 seconds
+Transition is not new. We have done transition, as I said, that I have been managing AMS engagement or application support for quite some time. I have done multiple transitions in my past. The transition here.
+Pandey, Kamlesh R 9 minutes 6 seconds
+We have come up with an approach, and that approach is, you know, those five phases that you talked about. Now, there is a rational why we have sequenced it in this order, and the SAS application, they list the least amount of knowledge transfer, because the knowledge transfer would include the...
+
+Samuel, Manjula
+9 minutes 12 seconds9:12
+Samuel, Manjula 9 minutes 12 seconds
+Yeah.
+
+Pandey, Kamlesh R
+9 minutes 25 seconds9:25
+Pandey, Kamlesh R 9 minutes 25 seconds
+communication protocol with the third parties, what are the configuration changes that we need to do. It is not like a homegrown application where we need to understand the code. So hence, it has been prioritised as the first phase. Another consideration that why we have taken this is because we would be spending time with all of you.
+Pandey, Kamlesh R 9 minutes 46 seconds
+will understand ways of working of R West. So we wanted to pick the applications which need the lowest, which is lowest in complexity for knowledge transfer. The other reason why this has been picked up is we want to gain success, you know, and test success.
+Pandey, Kamlesh R 10 minutes 5 seconds
+that yes, we have successfully did the knowledge transfer of those whatever number 67 or something. We have done that. So that's the rationale for picking SaaS application in wave one. And happy to take your feedback that if this needs to be reordered in the transition, we'll work with you. But this is the rationale for my SaaS application.
+Pandey, Kamlesh R 10 minutes 27 seconds
+Similarly, after SAS, we go into COTS and make it more complicated, or make it, you know, the applications which are which needs more transition effort. And slowly, by wave 4, we would have picked in our efficiency of knowledge transition, and that's when we are taking up the homegrown applications, because
+Pandey, Kamlesh R 10 minutes 48 seconds
+There we need to understand the code. In the reverse KT, we would actually make the source code changes. We'll ensure that, you know, we are meeting to that four-hour SLA for resolution. So I mentioned all of this Senthil in my last feedback, but I don't think you covered all of this.
+
+Thanikachalam, Senthilnathan
+11 minutes 7 seconds11:07
+Thanikachalam, Senthilnathan 11 minutes 7 seconds
+Okay.
+
+Pandey, Kamlesh R
+11 minutes 8 seconds11:08
+Pandey, Kamlesh R 11 minutes 8 seconds
+I think these were the exact words I had used last time also because then the transition looks more convincing.
+
+Ramisetty, Pratap
+11 minutes 11 seconds11:11
+Ramisetty, Pratap 11 minutes 11 seconds
+Oh.
+
+Thanikachalam, Senthilnathan
+11 minutes 14 seconds11:14
+Thanikachalam, Senthilnathan 11 minutes 14 seconds
+Okay.
+Thanikachalam, Senthilnathan 11 minutes 18 seconds
+Okay, Kamlesh, yeah.
+
+Pandey, Kamlesh R
+11 minutes 18 seconds11:18
+Pandey, Kamlesh R 11 minutes 18 seconds
+You know, and...
+Pandey, Kamlesh R 11 minutes 21 seconds
+And see, don't read those words of, you know, the effort follows all of that. Those are nice to have on the slide because that is not adding any value when you are telling them.
+
+Ramisetty, Pratap
+11 minutes 21 seconds11:21
+Ramisetty, Pratap 11 minutes 21 seconds
+Yeah.
+
+Thanikachalam, Senthilnathan
+11 minutes 34 seconds11:34
+Thanikachalam, Senthilnathan 11 minutes 34 seconds
+Okay.
+
+Pandey, Kamlesh R
+11 minutes 36 seconds11:36
+Pandey, Kamlesh R 11 minutes 36 seconds
+Yeah, the story is you are living and breathing this transition. You understand these applications and that's why you are sequencing this because you know how this will work. And then you say that, yes, that's how we are looking at this transition. Everything will be done in eight months.
+Pandey, Kamlesh R 11 minutes 55 seconds
+We had received your feedback that six weeks, six months was aggressive. Hence, we have revised this to an eight-month transition period.
+
+Samuel, Manjula
+12 minutes 7 seconds12:07
+Samuel, Manjula 12 minutes 7 seconds
+That six month is what actually we, I mean, why we think six month it got changed to 8. What is the background?
+
+Pandey, Kamlesh R
+12 minutes 10 seconds12:10
+Pandey, Kamlesh R 12 minutes 10 seconds
+See.
+Pandey, Kamlesh R 12 minutes 12 seconds
+So when we had done our, so when we had done a joint session, Manjula, when we had gone and presented them in their office, our first transition was done in six months. So they said, no, this is aggressive.
+
+Samuel, Manjula
+12 minutes 21 seconds12:21
+Samuel, Manjula 12 minutes 21 seconds
+M.
+Samuel, Manjula 12 minutes 27 seconds
+Okay, fine. Okay.
+
+Pandey, Kamlesh R
+12 minutes 29 seconds12:29
+Pandey, Kamlesh R 12 minutes 29 seconds
+But I think this all can be good messages and talking point, because otherwise Senthil, the way you are speaking, you will be done in 3 minutes.
+
+Thanikachalam, Senthilnathan
+12 minutes 38 seconds12:38
+Thanikachalam, Senthilnathan 12 minutes 38 seconds
+Yeah.
+
+Samuel, Manjula
+12 minutes 38 seconds12:38
+Samuel, Manjula 12 minutes 38 seconds
+I think you will have to connect it also with what was the discussion that was done in the joint discussion part of it, right? So that they say that, yeah, I know that is a handshake which has happened, and you are also aware of what was happened in, you know, in that place, though it has been happening at onsite, right? So you can connect that way.
+
+Pandey, Kamlesh R
+12 minutes 48 seconds12:48
+Pandey, Kamlesh R 12 minutes 48 seconds
+Exactly.
+
+Thanikachalam, Senthilnathan
+12 minutes 52 seconds12:52
+Thanikachalam, Senthilnathan 12 minutes 52 seconds
+But.
+Thanikachalam, Senthilnathan 12 minutes 55 seconds
+Hello.
+Thanikachalam, Senthilnathan 12 minutes 57 seconds
+Yeah.
+
+Ramisetty, Pratap
+12 minutes 59 seconds12:59
+Ramisetty, Pratap 12 minutes 59 seconds
+Do we also have to mention about the accelerators or the methodologies that we do or it's not needed?
+
+Pandey, Kamlesh R
+13 minutes 5 seconds13:05
+Pandey, Kamlesh R 13 minutes 5 seconds
+So to be very frank, it is needed and I don't think we have signed off on which accelerators we'll use, but there is no harm that if you are aware of Pratap any accelerator, you can definitely talk about that. But I think that probably will come in our next iteration when we all hear about our accelerators. But I think.
+
+Ramisetty, Pratap
+13 minutes 22 seconds13:22
+Ramisetty, Pratap 13 minutes 22 seconds
+Top.
+
+Pandey, Kamlesh R
+13 minutes 29 seconds13:29
+Pandey, Kamlesh R 13 minutes 29 seconds
+Without that, we'll not be, you know, utilising this 10 minutes. Then our discussion will get over in three, 4 minutes. So I think that will also come.
+
+Ramisetty, Pratap
+13 minutes 38 seconds13:38
+Ramisetty, Pratap 13 minutes 38 seconds
+OK.
+
+Pandey, Kamlesh R
+13 minutes 42 seconds13:42
+Pandey, Kamlesh R 13 minutes 42 seconds
+So, with this Senthil, then you are transitioning to Param to explain the transition approach for platform. So, Param, over to you.
+
+Samuel, Manjula
+13 minutes 54 seconds13:54
+Samuel, Manjula 13 minutes 54 seconds
+Just.
+
+Singh, Paramjeet
+13 minutes 56 seconds13:56
+Singh, Paramjeet 13 minutes 56 seconds
+Okay, so hi everyone. So now I'll be talking about the transition plan for the enterprise platform. So I'll start with the three things or the three convictions which we had envisioned in here. It's like...
+
+Samuel, Manjula
+14 minutes 4 seconds14:04
+Samuel, Manjula 14 minutes 4 seconds
+But...
+
+Singh, Paramjeet
+14 minutes 15 seconds14:15
+Singh, Paramjeet 14 minutes 15 seconds
+the automation, the business outcomes and the culture. So with the first, I'll say, save first, then automate. So the first thing we are focused on is automation and efficiency. Why I'm saying this, that because we want a platform that is easier to operate.
+Singh, Paramjeet 14 minutes 34 seconds
+Faster to do to release and more resilient, but but then comes the important part that how we get there. We don't we as a cap Gemini don't automate on top of instability. First we take transition safely and then make sure nothing breaks. Then why our approach? Then that's why our.
+
+Ramisetty, Pratap
+14 minutes 44 seconds14:44
+Ramisetty, Pratap 14 minutes 44 seconds
+Yeah.
