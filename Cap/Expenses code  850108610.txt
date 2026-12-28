@@ -1,0 +1,26 @@
+Expenses code : 850108610
+
+Hotel Stay
+20th Sep 
+	- Uber Home to Airport 
+        - Airport Expenses
+	- Uber Airport to Hotel
+	- Dinner
+21st Sep 
+	- To office
+	- Lunch
+	- To Hotel
+	- Dinner
+22nd Sep 
+	- To office
+	- Lunch
+	- To Hotel
+	- Dinner
+23rd Sep 
+	- To office
+	- Lunch
+	- To Hotel
+	- Dinner
+	- To Airport
+	- Coffee in Airport
+	- Uber Airport to Hime
